@@ -1,9 +1,9 @@
 # TI3062-06 · Proyecto integrador de seguridad cloud y redes
 
-**Autor del proyecto** — Maximiliano Luis Aníbal Correa Castillo  
-**Tema propuesto** — Mesa de ayuda segura para CoopAndes Digital  
-**Dirección de publicación prevista** — `https://ti3062-06.pages.dev` (pendiente de desplegar)  
-**Archivo de datos** — [`data/proyecto-06.json`](data/proyecto-06.json)
+- **Autor del proyecto** — Maximiliano Luis Aníbal Correa Castillo
+- **Tema propuesto** — Mesa de ayuda segura para CoopAndes Digital
+- **Dirección de publicación prevista** — `https://ti3062-06.pages.dev` (pendiente de desplegar)
+- **Archivo de datos** — [`data/proyecto-06.json`](data/proyecto-06.json)
 
 El sistema de gestión de la Evaluación 4 registra la planificación, los requerimientos, el análisis cloud, los controles NIST, la implementación y el cierre. Genera y descarga el informe PDF directamente desde el proyecto guardado en el navegador.
 

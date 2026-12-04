@@ -163,11 +163,15 @@ export function createReport(project, now = new Date()) {
     }
     for (const key of keys) {
       const group = groups[key];
+      const rows = group.singular ? project[key] : [project[key]];
+      if (!rows.length) {
+        paragraph(`${group.title} · Aún no hay registros`, { size: 10, lineHeight: 5.75, color: MUTED, bold: true });
+        y += 1.5;
+        continue;
+      }
       keep(25);
       paragraph(group.title, { size: 12.5, lineHeight: 6.2, color: ACCENT, bold: true });
       y += 2;
-      const rows = group.singular ? project[key] : [project[key]];
-      if (!rows.length) paragraph('Aún no hay registros.');
       for (const row of rows) record(group, row);
     }
   }
