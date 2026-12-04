@@ -1,0 +1,56 @@
+# TI3062-06 · Proyecto integrador de seguridad cloud y redes
+
+**Autor del proyecto** — Maximiliano Luis Aníbal Correa Castillo  
+**Tema propuesto** — Mesa de ayuda segura para CoopAndes Digital  
+**Dirección de publicación prevista** — `https://ti3062-06.pages.dev` (pendiente de desplegar)  
+**Archivo de datos** — [`data/proyecto-06.json`](data/proyecto-06.json)
+
+El sistema de gestión de la Evaluación 4 registra la planificación, los requerimientos, el análisis cloud, los controles NIST, la implementación y el cierre. Genera y descarga el informe PDF directamente desde el proyecto guardado en el navegador.
+
+## Abrir y usar el sistema
+
+1. En Windows, abre **Iniciar TI3062-06.cmd**. Puedes iniciar el servidor con `node scripts/serve.mjs` y abrir `http://127.0.0.1:8060/` en Brave. Mantén abierta la consola del servidor mientras lo usas.
+2. Revisa la portada y abre los módulos de la izquierda. Usa **Editar** o **Añadir** y guarda cada registro. Las evidencias pueden llevar una captura y se vinculan por ID a una tarea o a un control.
+3. Usa **Exportar JSON** para respaldar el proyecto completo. **Importar JSON** restaura el proyecto desde un respaldo y reemplaza el contenido guardado en ese mismo origen del navegador. El JSON inicial es un punto de partida y se carga en un navegador sin datos locales.
+4. Usa **Generar PDF**. El PDF contiene la portada y las siete secciones de la pauta, incluidas las capturas guardadas. Para ensayar la defensa, edita un campo, guárdalo y comprueba el cambio en un segundo PDF.
+
+Los datos de un sitio local y los de Cloudflare Pages se guardan por separado. Transfiere el proyecto usando el JSON. La aplicación utiliza HTML, CSS y módulos JavaScript. jsPDF 4.2.1 se sirve desde el proyecto con su licencia MIT.
+
+## Cómo se integran las unidades
+
+| Unidad | Contenido para aplicar en la Evaluación 4 | Dónde se registra |
+| --- | --- | --- |
+| [1 · Fundamentos](https://aai.inacap.cl/course/section.php?id=253436) | Inventario de activos, amenazas, vulnerabilidades, probabilidad por impacto, CIA, selección de controles y mejora continua. Se retomó el caso CoopAndes Digital para proponer una mesa de ayuda. | Problemática, RF/RNF y análisis de riesgos |
+| [2 · Seguridad cloud](https://aai.inacap.cl/course/section.php?id=253437) | Comparación de plataformas, identidades y roles con privilegios mínimos, MFA, protección de datos, auditoría y revisión de registros. La pauta específica ubica los controles compensatorios en Ubuntu Server. | Alternativas, controles NIST, bitácora y validación |
+| [3 · Infraestructura de red](https://aai.inacap.cl/course/section.php?id=253438) | Segmentación, reglas de frontera, accesos permitidos y denegados, trazabilidad, clasificación de hallazgos y continuidad. | Topología, controles, pruebas y evaluación final |
+
+La [Unidad 4 en el AAI](https://aai.inacap.cl/course/section.php?id=253439) contiene una guía general que describe un informe grupal. La pauta específica adjunta para esta evaluación establece trabajo individual en AWS Academy, un sistema de gestión y un PDF generado desde los datos registrados. Este proyecto aplica esas especificaciones.
+
+## Secuencia de trabajo para el laboratorio
+
+1. Confirma las fechas de trabajo y defensa. Pon fechas, responsables y dependencias en **Planificación**. Calcula un costo mensual comparable con las calculadoras de [AWS](https://calculator.aws/) y [Microsoft Azure](https://azure.microsoft.com/pricing/calculator/). Registra región, tipo de máquina, horas, discos, respaldo, IP, transferencia, moneda y fuente de cada precio.
+2. Crea `VPC-06` (`10.6.0.0/16`), la subred pública `10.6.1.0/24` con ruta a `IGW-06` y la privada `10.6.2.0/24` con tabla propia. En el estado final la subred privada debe tener solo ruta local y carecer de asignación automática de IP pública. En los CIDR el octeto se escribe `6`.
+3. Crea las instancias Ubuntu `web-06` y `bd-06`. En `sg-web-06` autoriza HTTP/HTTPS público y SSH desde la IP administrativa `/32`. En `sg-bd-06` autoriza PostgreSQL `5432` desde `sg-web-06` y SSH desde la IP privada de `web-06`. Reproduce las restricciones en el firewall de cada host y conserva capturas legibles.
+4. Desarrolla la aplicación del caso en `web-06`. Debe insertar y listar tickets reales desde dos tablas relacionadas en `ti3062_06`. Usa una cuenta exclusiva con permisos mínimos y origen restringido a la instancia web. Mantén las credenciales en la configuración privada del servicio.
+5. Aplica el endurecimiento en ambas instancias. Registra los tres roles, grupos y usuarios con sufijo `06`, los directorios restringidos, `sudoers`, llaves ED25519, límites SSH, TOTP de administración y auditoría. Registra también LUKS en `/respaldos`, copia diaria con cron, restauración comprobada y snapshots de ambas instancias. Retira cualquier salida a Internet temporal de la subred privada antes de verificarla.
+6. Ejecuta las pruebas y documenta la salida observada. Por cada prueba registra ID, objetivo, procedimiento, resultado esperado, resultado obtenido, captura y control NIST. Para una falla, documenta su impacto y corrección en **Hallazgos**. Actualiza CIA, Gobierno TI y riesgos residuales a partir de lo observado.
+
+| Pruebas obligatorias | Evidencia esperada |
+| --- | --- |
+| P1. Portal desde Internet | Inserta un ticket y vuelve a mostrarlo desde la base de datos. |
+| P2. Base fuera de alcance exterior | Configuración sin IP pública y prueba externa en el laboratorio autorizado. |
+| P3. Conexión web a base | Cuenta de aplicación con acceso y privilegios mínimos desde `web-06`. |
+| P4. Salida de la base | Tabla de rutas final y prueba de salida que falla desde `bd-06`. |
+| P5 y P6. SSH | Rechazo por contraseña o root, rechazo de acceso administrativo sin TOTP. |
+| P7. Sudo | Denegación y evento registrado en `auditd`. |
+| P8. LUKS | El respaldo queda inaccesible mientras el volumen está cerrado. |
+
+La matriz inicial incluye pruebas complementarias de restauración, rendimiento, trazabilidad y privilegios. Usa la publicación oficial de [NIST SP 800-53 Rev. 5](https://csrc.nist.gov/pubs/sp/800/53/r5/upd1/final) para revisar la aplicabilidad final de cada control.
+
+## Publicación y entrega
+
+1. Usa el repositorio público `ti3062-06` de tu cuenta de GitHub. Antes de publicar, revisa el contenido del JSON y de las capturas para que las evidencias estén libres de llaves privadas, secretos MFA, códigos QR y códigos de emergencia. Mantén los cambios de implementación en commits sucesivos.
+2. Vincula ese repositorio a un proyecto de [Cloudflare Pages](https://developers.cloudflare.com/pages/configuration/git-integration/) llamado `ti3062-06`. Selecciona la rama que usarás para producción, usa `node scripts/build.mjs` como comando de construcción y `dist` como directorio de salida. Para preparar los archivos localmente, ejecuta el mismo comando.
+3. Abre la URL resultante, importa el JSON más reciente y completa la portada con las URL verificadas. Exporta el JSON de entrega como `data/proyecto-06.json`, genera el informe final desde el sistema y deja la infraestructura disponible para la defensa.
+
+El JSON inicial contiene el diseño propuesto. Completa las fechas, estimaciones de costo, datos reales de AWS Academy, configuraciones realizadas, evidencias y resultados de las pruebas a medida que se ejecuten.
