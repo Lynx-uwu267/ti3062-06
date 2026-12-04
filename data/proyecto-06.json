@@ -1,0 +1,759 @@
+{
+  "version": 1,
+  "listNumber": "06",
+  "project": {
+    "title": "Mesa de ayuda segura para CoopAndes Digital",
+    "student": "Maximiliano Luis Aníbal Correa Castillo",
+    "site": "https://ti3062-06.pages.dev",
+    "repository": ""
+  },
+  "context": {
+    "problem": "CoopAndes Digital necesita centralizar solicitudes de soporte de sus oficinas y conservar el historial de atención. El proyecto propone un portal de tickets y una base de datos privada en AWS Academy.",
+    "actors": "Personal de sucursal que registra solicitudes, mesa de ayuda que consulta los tickets, administración que configura y opera el servicio, y auditoría que verifica accesos y continuidad.",
+    "processes": "Recepción y listado de tickets, clasificación por categoría, operación de servidores, registro de eventos de seguridad, respaldo y recuperación de datos.",
+    "needs": "Mantener el servicio accesible, prevenir exposición directa de la base de datos, proteger el historial de tickets y acreditar la recuperación y la trazabilidad con pruebas.",
+    "features": "Portal web con inserción y listado persistentes. Categorías y tickets relacionados. Segmentación pública/privada. Acceso administrativo con llave y TOTP. Respaldos cifrados con restauración probada.",
+    "dependencies": "Laboratorio AWS Academy activo, Ubuntu Server en dos EC2, HTTP/HTTPS, PostgreSQL, capacidad de almacenamiento EBS y sesión SSH administrativa desde una IP autorizada.",
+    "limitations": "Propuesta académica con una instancia por función. La pauta define controles compensatorios en Ubuntu Server por las restricciones de IAM, CloudTrail y cifrado EBS del laboratorio. Usar solo datos de prueba sin información personal real."
+  },
+  "choice": {
+    "provider": "AWS Academy",
+    "reason": "La pauta requiere AWS Academy. EC2 y VPC permiten separar el portal y los datos, operar el salto SSH y limitar el ingreso a PostgreSQL por origen. El uso de Ubuntu Server permite aplicar las medidas de identidad, auditoría y cifrado requeridas por el laboratorio.",
+    "requirements": "RF-01, RF-02, RF-03, RNF-01, RNF-02, RNF-03, RNF-04, RNF-05, RNF-06, RNF-07",
+    "governance": "Administración mantiene la configuración y los accesos. Desarrollo controla el usuario de servicio y las consultas. Auditoría revisa conexiones, cambios, respaldos y evidencia de restauración."
+  },
+  "architecture": {
+    "network": "Diseño previsto: VPC-06 10.6.0.0/16, subred pública 10.6.1.0/24 con 0.0.0.0/0 hacia IGW-06 y subred privada 10.6.2.0/24 con tabla propia, solo ruta local y asignación automática de IP pública deshabilitada. Quitar toda ruta de salida temporal tras instalar paquetes.",
+    "instances": "web-06: Ubuntu Server, aplicación de tickets y salto administrativo en la subred pública. bd-06: Ubuntu Server, PostgreSQL en la subred privada con escucha en la IP privada. Base ti3062_06. Usuario exclusivo svc_tickets_06 restringido al origen privado de web-06 mediante pg_hba.conf y con permisos SELECT/INSERT y los permisos mínimos de esquema y secuencias.",
+    "rules": "sg-web-06: TCP 80/443 desde 0.0.0.0/0, TCP 22 desde la IP pública de administración /32. sg-bd-06: TCP 5432 desde sg-web-06; TCP 22 desde la IP privada de web-06 /32. Replicar el alcance de entradas con UFW o nftables en ambos servidores.",
+    "hardening": "Aplicar en ambos equipos los grupos administracion06, desarrollo06 y auditoria06 con un usuario por grupo (admin06, dev06 y audit06). Restringir directorios y comandos en /etc/sudoers.d/. Configurar llaves ED25519, PermitRootLogin no, PasswordAuthentication no, MaxAuthTries 3, ClientAliveInterval 300, ClientAliveCountMax 2, MaxSessions 2 y AllowGroups. Exigir llave y TOTP a administración y verificar con una sesión existente de recuperación. Configurar auditd para sudo, accesos SSH y cambios en /etc/passwd, /etc/sudoers, /etc/sudoers.d y sshd_config.",
+    "availability": "Zona propuesta pendiente de confirmar en el laboratorio. La misma zona simplifica el prototipo y reduce la latencia entre capas. Una falla de zona interrumpe ambas instancias. Registrar región y zona reales, justificación y riesgo residual.",
+    "backup": "Plan: respaldar ti3062_06 a diario con cron en el volumen LUKS montado en /respaldos, verificar que el destino esté montado y restringir el acceso. Restaurar la copia en una base de prueba y verificar recuentos y relaciones. Generar y registrar snapshots de los volúmenes de ambas instancias."
+  },
+  "conclusion": {
+    "confidentiality": "Evaluación prevista: AC-6, IA-2(1), SC-7, SC-8 y SC-28 protegen accesos, frontera, tránsito y copias. P2, P4, P5, P6 y P8 deben aportar evidencia.",
+    "integrity": "Evaluación prevista: SI-10, AC-6, AU-12 y CP-10 reducen entradas inválidas, cambios no autorizados y errores de recuperación. Validar inserción, permisos, auditoría y consistencia del respaldo.",
+    "availability": "Evaluación prevista: CP-9 y CP-10 respaldan la recuperación. Medir el tiempo de restauración, documentar la antigüedad de la copia y reconocer el riesgo de una sola zona.",
+    "governance": "Identidad: cuentas nominativas por rol y MFA en administración. Acceso: revisión de privilegios y reglas de red. Monitoreo: revisión de auditd y accesos SSH. Continuidad: pruebas de restauración y registro de tiempo de recuperación. Respaldo: ejecución diaria, cifrado y control de acceso a copias."
+  },
+  "milestones": [
+    {
+      "title": "Diseño y planificación",
+      "due": "",
+      "goal": "Contexto, requerimientos, alternativas y controles registrados."
+    },
+    {
+      "title": "Implementación en AWS Academy",
+      "due": "",
+      "goal": "Topología operativa, aplicación dinámica y endurecimiento comprobados."
+    },
+    {
+      "title": "Validación y defensa",
+      "due": "",
+      "goal": "Pruebas registradas, PDF regenerado y entrega disponible."
+    }
+  ],
+  "tasks": [
+    {
+      "id": "T01",
+      "title": "Definir problema, actores, RF/RNF y dependencias",
+      "owner": "Maximiliano Correa",
+      "role": "Desarrollo",
+      "start": "",
+      "end": "",
+      "milestone": "Diseño y planificación",
+      "dependencies": "",
+      "status": "Pendiente"
+    },
+    {
+      "id": "T02",
+      "title": "Comparar AWS y Azure con cotizaciones equivalentes",
+      "owner": "Maximiliano Correa",
+      "role": "Administración",
+      "start": "",
+      "end": "",
+      "milestone": "Diseño y planificación",
+      "dependencies": "T01",
+      "status": "Pendiente"
+    },
+    {
+      "id": "T03",
+      "title": "Trazar riesgos y controles NIST por capa",
+      "owner": "Maximiliano Correa",
+      "role": "Auditoría",
+      "start": "",
+      "end": "",
+      "milestone": "Diseño y planificación",
+      "dependencies": "T01",
+      "status": "Pendiente"
+    },
+    {
+      "id": "T04",
+      "title": "Crear VPC, subredes, rutas, IGW y Security Groups",
+      "owner": "Maximiliano Correa",
+      "role": "Administración",
+      "start": "",
+      "end": "",
+      "milestone": "Implementación en AWS Academy",
+      "dependencies": "T02, T03",
+      "status": "Pendiente"
+    },
+    {
+      "id": "T05",
+      "title": "Crear EC2 Ubuntu y preparar acceso administrativo a ambas",
+      "owner": "Maximiliano Correa",
+      "role": "Administración",
+      "start": "",
+      "end": "",
+      "milestone": "Implementación en AWS Academy",
+      "dependencies": "T04",
+      "status": "Pendiente"
+    },
+    {
+      "id": "T06",
+      "title": "Aplicar grupos, sudoers, firewall de host, SSH y TOTP",
+      "owner": "Maximiliano Correa",
+      "role": "Administración",
+      "start": "",
+      "end": "",
+      "milestone": "Implementación en AWS Academy",
+      "dependencies": "T05",
+      "status": "Pendiente"
+    },
+    {
+      "id": "T07",
+      "title": "Configurar auditd y verificar registros",
+      "owner": "Maximiliano Correa",
+      "role": "Auditoría",
+      "start": "",
+      "end": "",
+      "milestone": "Implementación en AWS Academy",
+      "dependencies": "T06",
+      "status": "Pendiente"
+    },
+    {
+      "id": "T08",
+      "title": "Crear esquema, rol mínimo y portal dinámico de tickets",
+      "owner": "Maximiliano Correa",
+      "role": "Desarrollo",
+      "start": "",
+      "end": "",
+      "milestone": "Implementación en AWS Academy",
+      "dependencies": "T05",
+      "status": "Pendiente"
+    },
+    {
+      "id": "T09",
+      "title": "Preparar LUKS, cron, snapshots y restauración de prueba",
+      "owner": "Maximiliano Correa",
+      "role": "Administración",
+      "start": "",
+      "end": "",
+      "milestone": "Implementación en AWS Academy",
+      "dependencies": "T07, T08",
+      "status": "Pendiente"
+    },
+    {
+      "id": "T10",
+      "title": "Retirar salida temporal y verificar el aislamiento final",
+      "owner": "Maximiliano Correa",
+      "role": "Administración",
+      "start": "",
+      "end": "",
+      "milestone": "Implementación en AWS Academy",
+      "dependencies": "T09",
+      "status": "Pendiente"
+    },
+    {
+      "id": "T11",
+      "title": "Ejecutar P1–P8 y registrar resultados y evidencias",
+      "owner": "Maximiliano Correa",
+      "role": "Auditoría",
+      "start": "",
+      "end": "",
+      "milestone": "Validación y defensa",
+      "dependencies": "T10",
+      "status": "Pendiente"
+    },
+    {
+      "id": "T12",
+      "title": "Contrastar hallazgos, analizar CIA y gestionar riesgos",
+      "owner": "Maximiliano Correa",
+      "role": "Auditoría",
+      "start": "",
+      "end": "",
+      "milestone": "Validación y defensa",
+      "dependencies": "T11",
+      "status": "Pendiente"
+    },
+    {
+      "id": "T13",
+      "title": "Construir el sistema de gestión y generación de PDF",
+      "owner": "Maximiliano Correa",
+      "role": "Desarrollo",
+      "start": "",
+      "end": "",
+      "milestone": "Validación y defensa",
+      "dependencies": "T01",
+      "status": "Completada"
+    },
+    {
+      "id": "T14",
+      "title": "Publicar el sistema y el JSON saneado, y completar la portada",
+      "owner": "Maximiliano Correa",
+      "role": "Desarrollo",
+      "start": "",
+      "end": "",
+      "milestone": "Validación y defensa",
+      "dependencies": "T12, T13",
+      "status": "Pendiente"
+    },
+    {
+      "id": "T15",
+      "title": "Ensayar defensa, importación y regeneración del PDF",
+      "owner": "Maximiliano Correa",
+      "role": "Auditoría",
+      "start": "",
+      "end": "",
+      "milestone": "Validación y defensa",
+      "dependencies": "T14",
+      "status": "Pendiente"
+    }
+  ],
+  "requirements": [
+    {
+      "id": "RF-01",
+      "title": "Crear tickets",
+      "category": "Funcional",
+      "details": "Guardar un asunto y la categoría relacionada desde el formulario de la aplicación.",
+      "acceptance": "El ticket se inserta en PostgreSQL y reaparece después de reiniciar la aplicación."
+    },
+    {
+      "id": "RF-02",
+      "title": "Listar tickets guardados",
+      "category": "Funcional",
+      "details": "Consultar tickets y categorías desde la base de datos.",
+      "acceptance": "La pantalla muestra el registro recién insertado y su categoría correcta."
+    },
+    {
+      "id": "RF-03",
+      "title": "Generar informe y respaldar el proyecto",
+      "category": "Funcional",
+      "details": "Editar secciones, persistir en el navegador, exportar e importar JSON y generar el informe PDF.",
+      "acceptance": "Cambiar un dato, regenerar el PDF y comprobar el cambio. Restaurar el proyecto importando el JSON."
+    },
+    {
+      "id": "RNF-01",
+      "title": "Mantener aislada la base de datos",
+      "category": "Seguridad",
+      "details": "Instancia sin IP pública, sin salida a Internet al cierre y entrada al motor solo desde el SG del servidor web.",
+      "acceptance": "Revisar rutas y SG y documentar P2, P3 y P4."
+    },
+    {
+      "id": "RNF-02",
+      "title": "Aplicar acceso administrativo reforzado",
+      "category": "Seguridad",
+      "details": "Identidad por rol, acceso SSH con llave, MFA administrativo y sudoers limitado.",
+      "acceptance": "P5, P6 y P7 demuestran rechazo y trazabilidad según corresponda."
+    },
+    {
+      "id": "RNF-03",
+      "title": "Proteger el respaldo en reposo",
+      "category": "Seguridad",
+      "details": "Usar un volumen LUKS con acceso autorizado y respaldar en /respaldos.",
+      "acceptance": "P8 confirma que el volumen cerrado no permite leer los datos."
+    },
+    {
+      "id": "RNF-04",
+      "title": "Restaurar el servicio desde una copia",
+      "category": "Disponibilidad",
+      "details": "Respaldo diario, snapshots de ambas instancias y restauración probada.",
+      "acceptance": "Restaurar en una base de prueba, medir duración y verificar consistencia de tablas y registros."
+    },
+    {
+      "id": "RNF-05",
+      "title": "Registrar accesos y cambios de seguridad",
+      "category": "Seguridad",
+      "details": "Configurar auditd para operaciones privilegiadas y cambios relevantes. Conservar registros SSH.",
+      "acceptance": "Obtener eventos para cambios de configuración, accesos administrativos y denegaciones."
+    },
+    {
+      "id": "RNF-06",
+      "title": "Responder de forma oportuna",
+      "category": "Rendimiento",
+      "details": "Objetivo propuesto: mediana de hasta 2 segundos para listar 100 tickets en diez solicitudes en el laboratorio.",
+      "acceptance": "Registrar tamaño del conjunto, origen, número de mediciones y mediana obtenida."
+    },
+    {
+      "id": "RNF-07",
+      "title": "Restringir la cuenta de aplicación",
+      "category": "Seguridad",
+      "details": "Cuenta exclusiva con privilegios mínimos en ti3062_06 y origen web-06. Credenciales privadas.",
+      "acceptance": "Consultar privilegios vigentes y comprobar las operaciones permitidas y denegadas."
+    },
+    {
+      "id": "RNF-08",
+      "title": "Proteger la entrada y el tráfico",
+      "category": "Seguridad",
+      "details": "Validar entradas, utilizar consultas parametrizadas y habilitar HTTPS para el portal cuando corresponda.",
+      "acceptance": "Comprobar validación de entradas y TLS; conservar los detalles técnicos y la evidencia."
+    }
+  ],
+  "providers": [
+    {
+      "title": "AWS",
+      "services": "EC2 Ubuntu, VPC, subredes y Security Groups, EBS y snapshots.",
+      "security": "Filtrado por SG, base privada, firewall de host y medidas de Ubuntu Server según la pauta.",
+      "availability": "Una zona para el laboratorio. Snapshots y respaldos para restaurar.",
+      "cost": "",
+      "source": "https://calculator.aws/",
+      "assumptions": "Por cotizar en la región de laboratorio; 2 VM Linux durante 730 h, discos equivalentes, IPv4 pública, almacenamiento de copias y transferencia semejante.",
+      "benefits": "Cumple la plataforma exigida y permite referenciar el SG web como origen del puerto de base de datos.",
+      "limitations": "Las capacidades del laboratorio difieren de una cuenta comercial estándar.",
+      "risks": "Fin de la sesión del laboratorio, indisponibilidad de zona, costo de capacidades si se replica fuera del laboratorio."
+    },
+    {
+      "title": "Microsoft Azure",
+      "services": "Azure Virtual Machines Ubuntu, Virtual Network, Network Security Groups, Managed Disks y snapshots.",
+      "security": "Subred privada, reglas de NSG, filtrado de origen y controles de Ubuntu.",
+      "availability": "Zona única para comparar y recuperación desde copia. La selección de zona depende de disponibilidad regional.",
+      "cost": "",
+      "source": "https://azure.microsoft.com/pricing/calculator/",
+      "assumptions": "Por cotizar en zona y región comparables; 2 VM Linux durante 730 h, discos equivalentes, IP pública, almacenamiento de copias y transferencia semejante.",
+      "benefits": "Arquitectura equivalente y continuidad con el análisis de seguridad cloud de la Unidad 2.",
+      "limitations": "Los SKU, nombres de servicios y reglas de red requieren ajuste. La ejecución evaluada está definida en AWS Academy.",
+      "risks": "Variación regional, diferencias de operación y ausencia de redundancia de zona para el diseño base."
+    }
+  ],
+  "controls": [
+    {
+      "id": "AC-2",
+      "title": "Gestión de cuentas",
+      "risk": "Cuentas huérfanas y privilegios desalineados.",
+      "point": "Usuarios y grupos Ubuntu de ambos hosts.",
+      "layer": "Identidad",
+      "requirements": "RNF-02",
+      "reason": "Mantener una cuenta nominativa por rol y revisar cuentas, pertenencias y bajas.",
+      "status": "Planificado"
+    },
+    {
+      "id": "AC-3",
+      "title": "Aplicación del control de acceso",
+      "risk": "Operaciones no autorizadas.",
+      "point": "Grupos SSH, permisos de directorio y pg_hba.conf.",
+      "layer": "Identidad",
+      "requirements": "RNF-02, RNF-07",
+      "reason": "Aplicar en cada punto la identidad y el origen permitidos.",
+      "status": "Planificado"
+    },
+    {
+      "id": "AC-6",
+      "title": "Mínimo privilegio",
+      "risk": "Abuso de privilegios del sistema o de PostgreSQL.",
+      "point": "sudoers y usuario de aplicación.",
+      "layer": "Identidad",
+      "requirements": "RNF-02, RNF-07",
+      "reason": "Limitar comandos y permisos SQL a las operaciones necesarias.",
+      "status": "Planificado"
+    },
+    {
+      "id": "AC-17",
+      "title": "Acceso remoto",
+      "risk": "Administración expuesta.",
+      "point": "SSH a web-06 desde /32 y salto controlado hacia bd-06.",
+      "layer": "Red",
+      "requirements": "RNF-01, RNF-02",
+      "reason": "Restringir el origen y exigir acceso autenticado.",
+      "status": "Planificado"
+    },
+    {
+      "id": "IA-2(1)",
+      "title": "MFA para cuentas privilegiadas",
+      "risk": "Compromiso de la llave privada de administración.",
+      "point": "SSH con llave ED25519 y TOTP para administración.",
+      "layer": "Identidad",
+      "requirements": "RNF-02",
+      "reason": "Exigir un segundo factor independiente para el rol privilegiado.",
+      "status": "Planificado"
+    },
+    {
+      "id": "IA-5",
+      "title": "Gestión de autenticadores",
+      "risk": "Exposición de llaves, secretos y credenciales.",
+      "point": "Llaves por usuario, TOTP y archivo o entorno de secretos de aplicación.",
+      "layer": "Identidad",
+      "requirements": "RNF-02, RNF-07",
+      "reason": "Mantener secretos fuera del repositorio y revocar autenticadores en caso de exposición.",
+      "status": "Planificado"
+    },
+    {
+      "id": "SC-7",
+      "title": "Protección de fronteras",
+      "risk": "Acceso directo a PostgreSQL y pérdida de segmentación.",
+      "point": "Rutas, subredes, Security Groups y firewall de host.",
+      "layer": "Red",
+      "requirements": "RNF-01",
+      "reason": "Combinar frontera cloud y controles del host y conservar una ruta de acceso administrativo verificable.",
+      "status": "Planificado"
+    },
+    {
+      "id": "SC-8",
+      "title": "Confidencialidad e integridad en tránsito",
+      "risk": "Intercepción o modificación de solicitudes.",
+      "point": "HTTPS del portal y SSH administrativo.",
+      "layer": "Aplicación",
+      "requirements": "RNF-08, RNF-02",
+      "reason": "Proteger los datos en tránsito y verificar la configuración disponible en el laboratorio.",
+      "status": "Planificado"
+    },
+    {
+      "id": "SC-28",
+      "title": "Protección de información en reposo",
+      "risk": "Lectura de respaldos fuera del sistema.",
+      "point": "Volumen LUKS dedicado a /respaldos.",
+      "layer": "Aplicación",
+      "requirements": "RNF-03",
+      "reason": "Cifrar las copias y demostrar que el volumen cerrado conserva datos ilegibles.",
+      "status": "Planificado"
+    },
+    {
+      "id": "SC-28(1)",
+      "title": "Protección criptográfica de información en reposo",
+      "risk": "Exposición del medio de respaldo.",
+      "point": "LUKS y gestión de la frase de apertura.",
+      "layer": "Aplicación",
+      "requirements": "RNF-03",
+      "reason": "Mantener cifrado y autenticadores de recuperación fuera de las evidencias.",
+      "status": "Planificado"
+    },
+    {
+      "id": "AU-2",
+      "title": "Registro de eventos",
+      "risk": "Accesos y modificaciones sin trazabilidad.",
+      "point": "Selección de eventos auditd y SSH en ambos hosts.",
+      "layer": "Identidad",
+      "requirements": "RNF-05",
+      "reason": "Registrar sudo, cambios de cuentas y política de acceso.",
+      "status": "Planificado"
+    },
+    {
+      "id": "AU-3",
+      "title": "Contenido de registros",
+      "risk": "Eventos insuficientes para atribución.",
+      "point": "Registros auditd y SSH.",
+      "layer": "Aplicación",
+      "requirements": "RNF-05",
+      "reason": "Comprobar fecha, origen, identidad, acción y resultado según el evento.",
+      "status": "Planificado"
+    },
+    {
+      "id": "AU-6",
+      "title": "Revisión y análisis de auditoría",
+      "risk": "Detección tardía de cambios y denegaciones.",
+      "point": "Revisión de eventos y clasificación de hallazgos.",
+      "layer": "Aplicación",
+      "requirements": "RNF-05",
+      "reason": "Relacionar los eventos con controles y documentar impacto y seguimiento.",
+      "status": "Planificado"
+    },
+    {
+      "id": "AU-9",
+      "title": "Protección de información de auditoría",
+      "risk": "Modificación o exposición de registros.",
+      "point": "Permisos de archivos de auditoría.",
+      "layer": "Identidad",
+      "requirements": "RNF-05",
+      "reason": "Dar acceso de revisión al rol definido y restringir la escritura.",
+      "status": "Planificado"
+    },
+    {
+      "id": "AU-12",
+      "title": "Generación de registros de auditoría",
+      "risk": "Pérdida de evidencia verificable.",
+      "point": "auditd, sudo y registros de SSH.",
+      "layer": "Identidad",
+      "requirements": "RNF-05",
+      "reason": "Generar y verificar registros en ambos equipos.",
+      "status": "Planificado"
+    },
+    {
+      "id": "CM-2",
+      "title": "Configuración de referencia",
+      "risk": "Diferencias entre diseño y despliegue.",
+      "point": "VPC, EC2, firewall y configuración Ubuntu.",
+      "layer": "Proveedor",
+      "requirements": "RNF-01, RNF-02",
+      "reason": "Mantener especificaciones y registrar la configuración aplicada en la bitácora.",
+      "status": "Planificado"
+    },
+    {
+      "id": "CM-6",
+      "title": "Ajustes de configuración",
+      "risk": "Servicios con parámetros inseguros.",
+      "point": "sshd_config, auditd y UFW o nftables.",
+      "layer": "Identidad",
+      "requirements": "RNF-02, RNF-05",
+      "reason": "Documentar y verificar los parámetros efectivos.",
+      "status": "Planificado"
+    },
+    {
+      "id": "CM-7",
+      "title": "Funcionalidad mínima",
+      "risk": "Aumento de superficie de exposición.",
+      "point": "Puertos, servicios y rutas en las dos subredes.",
+      "layer": "Red",
+      "requirements": "RNF-01",
+      "reason": "Habilitar únicamente los servicios requeridos por diseño.",
+      "status": "Planificado"
+    },
+    {
+      "id": "CP-9",
+      "title": "Respaldo del sistema",
+      "risk": "Pérdida de datos y configuración.",
+      "point": "Tarea cron, volumen LUKS y snapshots EC2.",
+      "layer": "Proveedor",
+      "requirements": "RNF-03, RNF-04",
+      "reason": "Mantener copias programadas y comprobar su integridad.",
+      "status": "Planificado"
+    },
+    {
+      "id": "CP-10",
+      "title": "Recuperación y reconstitución",
+      "risk": "Copias no recuperables.",
+      "point": "Restauración a una base de prueba.",
+      "layer": "Proveedor",
+      "requirements": "RNF-04",
+      "reason": "Demostrar restauración y contrastar consistencia y tiempo.",
+      "status": "Planificado"
+    },
+    {
+      "id": "CA-2",
+      "title": "Evaluación de controles",
+      "risk": "Controles declarados sin verificación.",
+      "point": "Matriz de pruebas P1–P8 y validaciones complementarias.",
+      "layer": "Proveedor",
+      "requirements": "RF-03, RNF-05",
+      "reason": "Evaluar cada medida y conservar evidencia que permita repetir la prueba.",
+      "status": "Planificado"
+    },
+    {
+      "id": "CA-7",
+      "title": "Monitoreo continuo",
+      "risk": "Degradación de la configuración con el tiempo.",
+      "point": "Revisión periódica de eventos, reglas y copias.",
+      "layer": "Proveedor",
+      "requirements": "RNF-05, RNF-04",
+      "reason": "Definir frecuencia, responsable y acciones de seguimiento.",
+      "status": "Planificado"
+    },
+    {
+      "id": "RA-3",
+      "title": "Evaluación del riesgo",
+      "risk": "Riesgos residuales sin priorización.",
+      "point": "Evaluación de CIA, probabilidad, impacto y continuidad.",
+      "layer": "Proveedor",
+      "requirements": "RF-03",
+      "reason": "Revisar riesgos después de aplicar y validar los controles.",
+      "status": "Planificado"
+    },
+    {
+      "id": "SA-11",
+      "title": "Pruebas y evaluación del desarrollo",
+      "risk": "Errores funcionales sin detectar.",
+      "point": "Pruebas del portal, validación de entradas y medición.",
+      "layer": "Aplicación",
+      "requirements": "RF-01, RF-02, RNF-06, RNF-08",
+      "reason": "Verificar persistencia, permisos, manejo de entradas y tiempos.",
+      "status": "Planificado"
+    },
+    {
+      "id": "SI-10",
+      "title": "Validación de entradas de información",
+      "risk": "Datos inválidos o alteración de consultas.",
+      "point": "Formulario y capa de acceso a datos.",
+      "layer": "Aplicación",
+      "requirements": "RF-01, RNF-08",
+      "reason": "Validar tipos y tamaños y utilizar consultas parametrizadas.",
+      "status": "Planificado"
+    }
+  ],
+  "logs": [],
+  "evidence": [],
+  "tests": [
+    {
+      "id": "P1",
+      "title": "Acceso a la aplicación desde Internet",
+      "objective": "Acreditar HTTP/HTTPS e inserción y listado de un ticket.",
+      "command": "",
+      "expected": "El portal abre desde un cliente externo y muestra el ticket recién guardado.",
+      "actual": "",
+      "status": "Pendiente",
+      "controls": "SC-7, SC-8, SA-11",
+      "evidence": ""
+    },
+    {
+      "id": "P2",
+      "title": "Aislamiento externo de bd-06",
+      "objective": "Demostrar que la base de datos carece de IP pública y que los puertos privados no son accesibles desde un origen externo autorizado.",
+      "command": "",
+      "expected": "La consola muestra bd-06 sin IP pública. No hay acceso directo desde el exterior.",
+      "actual": "",
+      "status": "Pendiente",
+      "controls": "SC-7, CM-7",
+      "evidence": ""
+    },
+    {
+      "id": "P3",
+      "title": "Conexión de web-06 a PostgreSQL",
+      "objective": "Verificar origen permitido y privilegios de la cuenta de servicio.",
+      "command": "",
+      "expected": "La cuenta de aplicación conecta desde web-06, puede realizar las operaciones requeridas y se rechaza el origen alternativo.",
+      "actual": "",
+      "status": "Pendiente",
+      "controls": "AC-3, AC-6, SC-7",
+      "evidence": ""
+    },
+    {
+      "id": "P4",
+      "title": "Salida a Internet de bd-06",
+      "objective": "Verificar tabla de rutas final y falla de salida.",
+      "command": "",
+      "expected": "La tabla privada solo tiene ruta local y la prueba externa falla desde bd-06.",
+      "actual": "",
+      "status": "Pendiente",
+      "controls": "SC-7, CM-7",
+      "evidence": ""
+    },
+    {
+      "id": "P5",
+      "title": "Rechazo de root y contraseña en SSH",
+      "objective": "Verificar las restricciones de sshd en ambas instancias.",
+      "command": "",
+      "expected": "Root y autenticación por contraseña quedan rechazados.",
+      "actual": "",
+      "status": "Pendiente",
+      "controls": "AC-17, CM-6",
+      "evidence": ""
+    },
+    {
+      "id": "P6",
+      "title": "Rechazo SSH administrativo sin TOTP",
+      "objective": "Demostrar que la llave válida por sí sola no habilita una sesión administrativa.",
+      "command": "",
+      "expected": "Se rechaza la sesión sin TOTP y se confirma el acceso cuando se presentan ambos factores.",
+      "actual": "",
+      "status": "Pendiente",
+      "controls": "IA-2(1), IA-5",
+      "evidence": ""
+    },
+    {
+      "id": "P7",
+      "title": "Denegación y auditoría de sudo",
+      "objective": "Verificar que el rol limitado no puede ejecutar una operación privilegiada ajena a su función.",
+      "command": "",
+      "expected": "Se deniega la operación y se encuentra el evento de auditoría correspondiente.",
+      "actual": "",
+      "status": "Pendiente",
+      "controls": "AC-6, AU-2, AU-3, AU-12",
+      "evidence": ""
+    },
+    {
+      "id": "P8",
+      "title": "Lectura con el volumen LUKS cerrado",
+      "objective": "Verificar que los archivos de respaldo no quedan legibles al cerrar el volumen.",
+      "command": "",
+      "expected": "Con el volumen cerrado no se accede al contenido del respaldo.",
+      "actual": "",
+      "status": "Pendiente",
+      "controls": "SC-28, SC-28(1)",
+      "evidence": ""
+    },
+    {
+      "id": "P9",
+      "title": "Restauración de respaldo y snapshots",
+      "objective": "Validar cron y una copia recuperable, y verificar snapshots de ambas instancias.",
+      "command": "",
+      "expected": "La base de prueba restaura las tablas y relaciones esperadas. Se registran duración y snapshots.",
+      "actual": "",
+      "status": "Pendiente",
+      "controls": "CP-9, CP-10",
+      "evidence": ""
+    },
+    {
+      "id": "P10",
+      "title": "Rendimiento del listado",
+      "objective": "Medir la mediana de diez solicitudes con cien tickets.",
+      "command": "",
+      "expected": "La mediana es de hasta 2 segundos con las condiciones registradas.",
+      "actual": "",
+      "status": "Pendiente",
+      "controls": "SA-11",
+      "evidence": ""
+    },
+    {
+      "id": "P11",
+      "title": "Trazabilidad de cambios y accesos",
+      "objective": "Comprobar eventos de sudo, accesos SSH y cambios en los archivos auditados.",
+      "command": "",
+      "expected": "Los eventos contienen fecha, identidad, objetivo y resultado cuando corresponde.",
+      "actual": "",
+      "status": "Pendiente",
+      "controls": "AU-2, AU-3, AU-6, AU-9, AU-12",
+      "evidence": ""
+    },
+    {
+      "id": "P12",
+      "title": "Validación de entradas y permisos SQL",
+      "objective": "Verificar rechazo de entradas inválidas y ausencia de privilegios administrativos en la cuenta de servicio.",
+      "command": "",
+      "expected": "Se conserva la integridad de los datos y la cuenta solo ejecuta operaciones autorizadas.",
+      "actual": "",
+      "status": "Pendiente",
+      "controls": "AC-3, AC-6, SI-10",
+      "evidence": ""
+    }
+  ],
+  "findings": [],
+  "risks": [
+    {
+      "title": "Interrupción de una zona o instancia",
+      "impact": "Indisponibilidad del portal y retraso en la atención de tickets.",
+      "likelihood": "Por verificar con la topología final. El diseño base tiene una instancia por función.",
+      "action": "Medir recuperación y evaluar despliegue redundante en otra zona si el entorno lo permite.",
+      "owner": "Administración",
+      "due": "",
+      "controls": "CP-9, CP-10",
+      "status": "Propuesto"
+    },
+    {
+      "title": "Copia local y servidor afectados simultáneamente",
+      "impact": "Pérdida potencial de tickets y retraso en recuperación.",
+      "likelihood": "Por confirmar una vez comprobadas las copias y snapshots.",
+      "action": "Aprobar una copia externa cifrada y con acceso independiente cuando el entorno lo permita.",
+      "owner": "Administración",
+      "due": "",
+      "controls": "CP-9, SC-28",
+      "status": "Propuesto"
+    },
+    {
+      "title": "Cambios o fallas fuera de la ventana de monitoreo",
+      "impact": "Demora para detectar pérdida de disponibilidad o cambios no autorizados.",
+      "likelihood": "Por verificar según frecuencia de revisión de auditoría.",
+      "action": "Definir frecuencia y responsable para monitoreo, registro y seguimiento de hallazgos.",
+      "owner": "Auditoría",
+      "due": "",
+      "controls": "AU-6, CA-7",
+      "status": "Propuesto"
+    },
+    {
+      "title": "Pérdida de acceso administrativo",
+      "impact": "Demora de recuperación por pérdida de llaves o factor MFA.",
+      "likelihood": "Por confirmar con el procedimiento de recuperación admitido en el laboratorio.",
+      "action": "Documentar un procedimiento de recuperación de acceso y comprobarlo durante la defensa.",
+      "owner": "Administración",
+      "due": "",
+      "controls": "IA-5, CP-10",
+      "status": "Propuesto"
+    }
+  ]
+}

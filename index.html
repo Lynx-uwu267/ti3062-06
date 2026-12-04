@@ -1,0 +1,48 @@
+<!doctype html>
+<html lang="es-CL">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#151a2e">
+  <meta name="description" content="Gestión y generación del informe técnico de la Evaluación 4 de TI3062.">
+  <title>Proyecto Integrador · TI3062-06</title>
+  <link rel="stylesheet" href="assets/app.css">
+  <script defer src="assets/vendor/jspdf.umd.min.js"></script>
+  <script type="module" src="assets/app.js"></script>
+</head>
+<body>
+  <a class="skip-link" href="#principal">Saltar al contenido</a>
+  <aside class="sidebar" aria-label="Barra de proyecto">
+    <a class="brand" href="#resumen" aria-label="TI3062-06, ir al resumen">
+      <span class="brand-mark" aria-hidden="true">TI</span>
+      <span><strong>Proyecto integrador</strong><small>TI3062 · Evaluación 4</small></span>
+    </a>
+    <nav id="navigation" aria-label="Módulos"></nav>
+    <div class="sidebar-footer"><span class="number">06</span><span>Número de lista<small>Proyecto individual</small></span></div>
+  </aside>
+  <main id="principal" tabindex="-1">
+    <header class="topbar">
+      <span id="breadcrumb">Resumen</span>
+      <div class="toolbar" aria-label="Gestión de datos">
+        <button type="button" id="import" class="button secondary" disabled>Importar JSON</button>
+        <button type="button" id="export" class="button secondary" disabled>Exportar JSON</button>
+        <button type="button" id="download" class="button primary" disabled>Generar PDF</button>
+        <input type="file" id="json-file" accept=".json,application/json" hidden>
+      </div>
+    </header>
+    <div class="main-inner">
+      <p id="message" class="message" role="status" hidden></p>
+      <div id="view" aria-busy="true"><p>Cargando proyecto…</p></div>
+      <noscript>Activa JavaScript para editar el proyecto y generar el informe.</noscript>
+    </div>
+  </main>
+  <dialog id="editor" aria-labelledby="editor-title">
+    <form id="record-form">
+      <header class="dialog-head"><h2 id="editor-title"></h2><button type="button" id="editor-close" class="button secondary" aria-label="Cerrar">Cerrar</button></header>
+      <div id="fields"></div>
+      <p id="editor-error" class="error" role="alert" hidden></p>
+      <footer class="dialog-actions"><button type="button" id="remove" class="button danger" hidden>Eliminar</button><button type="submit" id="save" class="button primary">Guardar cambios</button></footer>
+    </form>
+  </dialog>
+</body>
+</html>

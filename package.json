@@ -1,0 +1,9 @@
+{
+  "name": "ti3062-06",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "dev": "node scripts/serve.mjs --open",
+    "build": "node scripts/build.mjs"
+  }
+}
