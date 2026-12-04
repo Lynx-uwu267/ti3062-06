@@ -3,6 +3,7 @@
 - **Autor del proyecto** — Maximiliano Luis Aníbal Correa Castillo
 - **Tema** — Préstamos de equipos de laboratorio
 - **Sitio publicado** — [ti3062-06.pages.dev](https://ti3062-06.pages.dev)
+- **Portal en AWS Academy** — [web-06 por HTTPS](https://32.192.65.174/) · IPv4 de la sesión verificada el 4 de diciembre de 2026
 - **Repositorio público** — [Lynx-uwu267/ti3062-06](https://github.com/Lynx-uwu267/ti3062-06)
 - **Archivo de datos** — [`data/proyecto-06.json`](data/proyecto-06.json)
 
@@ -16,7 +17,7 @@ El asistente de la Evaluación 4 registra la planificación, los requerimientos,
 
 1. En Windows, abre **Iniciar TI3062-06.cmd**. Puedes iniciar el servidor con `node scripts/serve.mjs` y abrir `http://127.0.0.1:8060/` en Brave. Mantén abierta la consola del servidor mientras lo usas.
 2. Revisa la portada y abre los módulos de la izquierda. Usa **Editar** o **Añadir** y guarda cada registro. Indica el área de cada entrada de implementación. Identifica el entorno de cada captura y vincúlala por ID a una tarea o a un control. Para P1–P8, indica la fecha de ejecución y enlaza las capturas correspondientes de AWS Academy.
-3. Usa **Exportar JSON** para respaldar el proyecto completo. **Importar JSON** restaura el proyecto desde un respaldo y reemplaza el contenido guardado en ese mismo origen del navegador. El JSON inicial es un punto de partida y se carga en un navegador sin datos locales.
+3. Usa **Exportar JSON** para respaldar el proyecto completo. **Importar JSON** restaura el proyecto desde un respaldo y reemplaza el contenido guardado en ese mismo origen del navegador. El sitio carga el JSON versionado al abrirse en un navegador sin datos locales. Si el navegador ya guardó el borrador, importa el JSON vigente para actualizarlo.
 4. Abre **Documento** para revisar los ocho apartados de la pauta. Usa **Generar PDF** para descargar la portada, el índice navegable, el cronograma y las siete secciones con sus capturas. El documento se marca como borrador mientras falten datos de entrega. Para ensayar la defensa, edita un campo, guárdalo y comprueba el cambio en un segundo PDF.
 
 Los datos de un sitio local y los de Cloudflare Pages se guardan por separado en IndexedDB. La primera apertura conserva la lectura de los registros guardados por la versión anterior. Transfiere el proyecto entre orígenes usando el JSON. La aplicación utiliza HTML, CSS y módulos JavaScript. jsPDF 4.2.1 se sirve desde el proyecto con su licencia MIT.
@@ -70,4 +71,13 @@ La matriz inicial incluye pruebas complementarias de restauración, rendimiento,
 2. El proyecto `ti3062-06` usa [carga directa de Cloudflare Pages](https://developers.cloudflare.com/pages/get-started/direct-upload/). Para una actualización, ejecuta `node scripts/build.mjs` y carga el contenido de `dist` desde el proyecto de Pages. GitHub conserva la fuente y el historial de la rama `main`.
 3. Abre el sitio publicado, importa el JSON más reciente si trabajaste en otro navegador y revisa la portada. Versiona el JSON de entrega como `data/proyecto-06.json`, genera el informe desde el sitio y comprueba la infraestructura durante la defensa.
 
-El JSON inicial contiene el diseño propuesto. Completa las fechas, estimaciones de costo, datos reales de AWS Academy, configuraciones realizadas, evidencias y resultados de las pruebas a medida que se ejecuten.
+El JSON publicado incluye la implementación y las evidencias de AWS Academy del 4 de diciembre de 2026. Las jornadas conservan el orden del plan y las fechas indican el día de ejecución registrado. P1–P8 y las pruebas complementarias aprobadas están documentadas en el sistema. Las estimaciones mensuales se calcularon con las tarifas oficiales enlazadas en la rúbrica.
+
+## Arranque para la defensa
+
+1. Inicia el Learner Lab y comprueba en la región `us-east-1` que las instancias de la pila `ti3062-06` estén ejecutándose. Consulta la IPv4 pública de `web-06` y actualiza la dirección en tu configuración privada de SSH si cambió.
+2. Verifica el servicio por HTTPS. Si cambió la IPv4, ejecuta `sudo bash /usr/local/libexec/ti3062-06/servicio-tls.sh IP_PUBLICA_ACTUAL` en `web-06` para emitir el certificado y actualizar Nginx. El certificado IP de Let's Encrypt se renueva mediante `ti3062-certbot.timer` mientras esa dirección se conserve.
+3. Ingresa a `bd-06` con una llave ED25519 y TOTP del usuario `admin06`, saltando desde `web-06`. Después de un arranque, entrega por la entrada estándar la llave LUKS al script `/usr/local/libexec/ti3062-06/respaldo-luks.sh vol-0170d8146ae81fbbf` ejecutado con sudo. Comprueba `findmnt /respaldos` y la ejecución de `/usr/local/sbin/respaldo-ti3062-06` como postgres.
+4. Abre Cloudflare Pages, verifica que muestre las pruebas AWS e importa el JSON del repositorio si ves los datos del borrador. Usa **Generar PDF** y demuestra una edición reversible. Para el portal de préstamos, usa un código de solicitante ficticio.
+
+Las claves, el registro TOTP y la configuración administrativa de SSH se custodian localmente. El acceso de instalación `ubuntu` quedó deshabilitado. Los tres snapshots son privados en la cuenta AWS Academy.
