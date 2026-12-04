@@ -1,7 +1,8 @@
 import { groups, sections, LIST_NUMBER, PROJECT_FILE, IMAGE_LIMIT, PROJECT_LIMIT, parseIds, safeUrl, validateProject, summarize } from './model.js';
 import { createReport } from './report.js';
 
-const storageKey = `ti3062-${LIST_NUMBER}:proyecto:v1`;
+const storageKey = `ti3062-${LIST_NUMBER}:prestamos:v1`;
+const steps = [['resumen', 'Resumen'], ...sections, ['documento', 'Documento']];
 const byId = id => document.getElementById(id);
 const view = byId('view');
 const nav = byId('navigation');
@@ -22,6 +23,21 @@ function button(label, action, style = 'secondary') {
   item.type = 'button';
   item.addEventListener('click', action);
   return item;
+}
+
+function stageLink([stage, label], style) {
+  const link = element('a', label, style ? `button ${style}` : '');
+  link.href = `#${stage}`;
+  return link;
+}
+
+function stageNavigation(key) {
+  const index = steps.findIndex(step => step[0] === key);
+  const links = element('nav', '', 'stage-navigation');
+  links.setAttribute('aria-label', 'Navegación del asistente');
+  if (index > 0) links.append(stageLink(steps[index - 1], 'secondary'));
+  if (index < steps.length - 1) links.append(stageLink(steps[index + 1], 'primary'));
+  return links;
 }
 
 function badge(value) {
@@ -163,7 +179,28 @@ function dashboard() {
 
 function route() {
   const key = location.hash.slice(1);
-  return sections.some(section => section[0] === key) ? key : 'resumen';
+  return steps.some(step => step[0] === key) ? key : 'resumen';
+}
+
+function documentView() {
+  const heading = element('div', '', 'section-head');
+  heading.append(element('h1', 'Documento técnico'), element('p', 'Revisa los datos del proyecto antes de descargar el PDF.'));
+  const checks = [
+    ['Portada con estudiante y URL publicadas', 'resumen', project.project.student && project.project.site && project.project.repository],
+    ['Cronograma con fechas', 'planificacion', project.tasks.length && project.tasks.every(task => task.start && task.end)],
+    ['Dos alternativas con estimación y fuente', 'cloud', project.providers.length >= 2 && project.providers.every(row => row.cost && row.source)],
+    ['Bitácora con evidencias', 'implementacion', project.logs.some(log => log.evidence)],
+    ['Pruebas P1–P8 con resultados y capturas', 'validacion', Array.from({ length: 8 }, (_, index) => `P${index + 1}`).every(id => project.tests.some(test => test.id === id && test.status !== 'Pendiente' && test.command && test.actual && test.evidence))],
+  ];
+  const review = card('Revisión del informe', button('Generar PDF', generatePdf, 'primary'));
+  const list = element('ul', '', 'line-list');
+  for (const [label, key, ready] of checks) {
+    const item = element('li');
+    item.append(stageLink([key, label]), badge(ready ? 'Registrado' : 'Pendiente'));
+    list.append(item);
+  }
+  review.append(list);
+  return [heading, review, stageNavigation('documento')];
 }
 
 function render() {
@@ -175,7 +212,12 @@ function render() {
   }
   if (key === 'resumen') {
     byId('breadcrumb').textContent = 'Resumen';
-    view.replaceChildren(...dashboard());
+    view.replaceChildren(...dashboard(), stageNavigation(key));
+    return;
+  }
+  if (key === 'documento') {
+    byId('breadcrumb').textContent = 'Documento';
+    view.replaceChildren(...documentView());
     return;
   }
   const [, label, title, keys] = sections.find(section => section[0] === key);
@@ -184,7 +226,7 @@ function render() {
   heading.append(element('h1', title));
   const stack = element('div', '', 'stack');
   stack.append(...keys.map(groupCard));
-  view.replaceChildren(heading, stack);
+  view.replaceChildren(heading, stack, stageNavigation(key));
 }
 
 function inputFor(field, record) {
@@ -362,7 +404,7 @@ byId('export').addEventListener('click', () => {
   notify('Archivo JSON exportado.');
 });
 
-byId('download').addEventListener('click', () => {
+function generatePdf() {
   try {
     const doc = createReport(project);
     download(doc.output('blob'), `informe-ti3062-${LIST_NUMBER}.pdf`);
@@ -370,14 +412,24 @@ byId('download').addEventListener('click', () => {
   } catch (error) {
     notify(`Error al generar el PDF. ${error.message}`, true);
   }
-});
+}
+byId('download').addEventListener('click', generatePdf);
 
-nav.replaceChildren(...[['resumen', 'Resumen'], ...sections].map(([key, label]) => {
-  const link = element('a', label);
-  link.href = `#${key}`;
-  return link;
-}));
-window.addEventListener('hashchange', () => { notify(''); render(); });
+nav.replaceChildren(...steps.map(step => stageLink(step)));
+document.querySelector('.skip-link').addEventListener('click', event => {
+  event.preventDefault();
+  byId('principal').focus();
+});
+window.addEventListener('hashchange', () => {
+  notify('');
+  render();
+  const heading = view.querySelector('h1');
+  if (heading) {
+    heading.tabIndex = -1;
+    heading.focus({ preventScroll: true });
+  }
+  window.scrollTo(0, 0);
+});
 window.addEventListener('storage', event => {
   if (event.key !== storageKey || !event.newValue) return;
   try {

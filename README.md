@@ -1,11 +1,13 @@
 # TI3062-06 · Proyecto integrador de seguridad cloud y redes
 
 - **Autor del proyecto** — Maximiliano Luis Aníbal Correa Castillo
-- **Tema propuesto** — Mesa de ayuda segura para CoopAndes Digital
+- **Tema** — Préstamos de equipos de laboratorio
 - **Dirección de publicación prevista** — `https://ti3062-06.pages.dev` (pendiente de desplegar)
 - **Archivo de datos** — [`data/proyecto-06.json`](data/proyecto-06.json)
 
-El sistema de gestión de la Evaluación 4 registra la planificación, los requerimientos, el análisis cloud, los controles NIST, la implementación y el cierre. Genera y descarga el informe PDF directamente desde el proyecto guardado en el navegador.
+El asistente de la Evaluación 4 registra la planificación, los requerimientos, el análisis cloud, los controles NIST, la implementación y el cierre. Genera y descarga el informe PDF desde el proyecto guardado en el navegador. El portal de préstamos registra equipos y préstamos en PostgreSQL y consulta su historial.
+
+[Plan previo de la Evaluación 4](./Plan%20previo%20Evaluacion%204%20TI3062-06.md)
 
 ## Abrir y usar el sistema
 
@@ -16,11 +18,21 @@ El sistema de gestión de la Evaluación 4 registra la planificación, los reque
 
 Los datos de un sitio local y los de Cloudflare Pages se guardan por separado. Transfiere el proyecto usando el JSON. La aplicación utiliza HTML, CSS y módulos JavaScript. jsPDF 4.2.1 se sirve desde el proyecto con su licencia MIT.
 
+## Abrir el portal de préstamos
+
+1. Instala las dependencias una vez con `pnpm install --frozen-lockfile`.
+2. Abre **Iniciar Prestamos TI3062-06.cmd** o ejecuta `pnpm portal:local` y visita `http://127.0.0.1:8061/`.
+3. En **Alta de equipo**, guarda un equipo con un código como `EQ-006`. En **Nuevo préstamo**, selecciona ese equipo, escribe un código ficticio de solicitante e indica las fechas. Verifica el resultado en **Historial de préstamos**.
+
+El entorno local usa [PGlite](https://pglite.dev/docs/) con almacenamiento persistente en `.local/prestamos-db`. Para `web-06`, `pnpm portal:start` usa un servidor PostgreSQL mediante `PGHOST`, `PGPORT`, `PGDATABASE`, `PGUSER` y `PGPASSWORD`. Si se habilita TLS para PostgreSQL con CA propia, usar `PGSSLROOTCERT` para validar el certificado. Configura estas variables fuera del repositorio. El servicio HTTP de Express escucha en `127.0.0.1:8061` por defecto y se publica por medio del proxy HTTPS de `web-06`.
+
+En `bd-06`, crear `ti3062_06` y la cuenta de servicio `svc_prestamos06` con un usuario administrativo. Aplicar [`esquema.sql`](portal/db/esquema.sql) y [`permisos.sql`](portal/db/permisos.sql) en esa base. Configurar en `pg_hba.conf` el acceso de dicha cuenta desde la IP privada de `web-06` y limitar el ingreso con el Security Group y el firewall de host. La aplicación usa [consultas parametrizadas](https://node-postgres.com/features/queries).
+
 ## Cómo se integran las unidades
 
 | Unidad | Contenido para aplicar en la Evaluación 4 | Dónde se registra |
 | --- | --- | --- |
-| [1 · Fundamentos](https://aai.inacap.cl/course/section.php?id=253436) | Inventario de activos, amenazas, vulnerabilidades, probabilidad por impacto, CIA, selección de controles y mejora continua. Se retomó el caso CoopAndes Digital para proponer una mesa de ayuda. | Problemática, RF/RNF y análisis de riesgos |
+| [1 · Fundamentos](https://aai.inacap.cl/course/section.php?id=253436) | Inventario de activos, amenazas, vulnerabilidades, probabilidad por impacto, CIA, selección de controles y mejora continua. Se aplica al equipo, al historial de préstamos y a sus respaldos. | Problemática, RF/RNF y análisis de riesgos |
 | [2 · Seguridad cloud](https://aai.inacap.cl/course/section.php?id=253437) | Comparación de plataformas, identidades y roles con privilegios mínimos, MFA, protección de datos, auditoría y revisión de registros. La pauta específica ubica los controles compensatorios en Ubuntu Server. | Alternativas, controles NIST, bitácora y validación |
 | [3 · Infraestructura de red](https://aai.inacap.cl/course/section.php?id=253438) | Segmentación, reglas de frontera, accesos permitidos y denegados, trazabilidad, clasificación de hallazgos y continuidad. | Topología, controles, pruebas y evaluación final |
 
@@ -30,14 +42,14 @@ La [Unidad 4 en el AAI](https://aai.inacap.cl/course/section.php?id=253439) cont
 
 1. Confirma las fechas de trabajo y defensa. Pon fechas, responsables y dependencias en **Planificación**. Calcula un costo mensual comparable con las calculadoras de [AWS](https://calculator.aws/) y [Microsoft Azure](https://azure.microsoft.com/pricing/calculator/). Registra región, tipo de máquina, horas, discos, respaldo, IP, transferencia, moneda y fuente de cada precio.
 2. Crea `VPC-06` (`10.6.0.0/16`), la subred pública `10.6.1.0/24` con ruta a `IGW-06` y la privada `10.6.2.0/24` con tabla propia. En el estado final la subred privada debe tener solo ruta local y carecer de asignación automática de IP pública. En los CIDR el octeto se escribe `6`.
-3. Crea las instancias Ubuntu `web-06` y `bd-06`. En `sg-web-06` autoriza HTTP/HTTPS público y SSH desde la IP administrativa `/32`. En `sg-bd-06` autoriza PostgreSQL `5432` desde `sg-web-06` y SSH desde la IP privada de `web-06`. Reproduce las restricciones en el firewall de cada host y conserva capturas legibles.
-4. Desarrolla la aplicación del caso en `web-06`. Debe insertar y listar tickets reales desde dos tablas relacionadas en `ti3062_06`. Usa una cuenta exclusiva con permisos mínimos y origen restringido a la instancia web. Mantén las credenciales en la configuración privada del servicio.
+3. Crea las instancias Ubuntu `web-06` y `bd-06`. Etiqueta los grupos `sg-web-06` y `sg-bd-06`. En el primero autoriza HTTP/HTTPS público y SSH desde la IP administrativa `/32`. En el segundo autoriza PostgreSQL `5432` desde el grupo web y SSH desde la IP privada de `web-06`. Reproduce las restricciones en el firewall de cada host y conserva capturas legibles.
+4. Despliega el portal de préstamos en `web-06` y prueba que inserta equipos y préstamos y lista los registros relacionados desde `ti3062_06`. Mantén las credenciales en la configuración privada del servicio.
 5. Aplica el endurecimiento en ambas instancias. Registra los tres roles, grupos y usuarios con sufijo `06`, los directorios restringidos, `sudoers`, llaves ED25519, límites SSH, TOTP de administración y auditoría. Registra también LUKS en `/respaldos`, copia diaria con cron, restauración comprobada y snapshots de ambas instancias. Retira cualquier salida a Internet temporal de la subred privada antes de verificarla.
 6. Ejecuta las pruebas y documenta la salida observada. Por cada prueba registra ID, objetivo, procedimiento, resultado esperado, resultado obtenido, captura y control NIST. Para una falla, documenta su impacto y corrección en **Hallazgos**. Actualiza CIA, Gobierno TI y riesgos residuales a partir de lo observado.
 
 | Pruebas obligatorias | Evidencia esperada |
 | --- | --- |
-| P1. Portal desde Internet | Inserta un ticket y vuelve a mostrarlo desde la base de datos. |
+| P1. Portal desde Internet | Inserta un préstamo y vuelve a mostrarlo desde la base de datos. |
 | P2. Base fuera de alcance exterior | Configuración sin IP pública y prueba externa en el laboratorio autorizado. |
 | P3. Conexión web a base | Cuenta de aplicación con acceso y privilegios mínimos desde `web-06`. |
 | P4. Salida de la base | Tabla de rutas final y prueba de salida que falla desde `bd-06`. |

@@ -79,6 +79,11 @@ p { line-height: 1.55; }
 .line-list { margin: 0; padding: 0; list-style: none; }
 .line-list li { display: flex; justify-content: space-between; gap: .75rem; align-items: center; padding: .65rem 0; border-bottom: 1px solid var(--stroke); }
 .line-list li:last-child { border-bottom: none; }
+.stage-navigation { display: flex; justify-content: space-between; flex-wrap: wrap; gap: .65rem; margin-top: 1rem; }
+.stage-navigation a { justify-content: center; }
+.stage-navigation a.primary { color: white; }
+.stage-navigation a.secondary { color: var(--ink); }
+.stage-navigation a:only-child.primary { margin-left: auto; }
 progress { width: 100%; accent-color: var(--accent); margin: .5rem 0; }
 dl { display: grid; grid-template-columns: minmax(7rem, 25%) minmax(0, 1fr); gap: .5rem 1rem; margin: 0; line-height: 1.5; }
 dt { color: var(--muted); font-weight: 620; }
