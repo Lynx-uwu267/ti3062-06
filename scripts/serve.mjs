@@ -1,6 +1,6 @@
 import { createServer } from 'node:http';
 import { readFile } from 'node:fs/promises';
-import { spawn } from 'node:child_process';
+import { openBrowser } from './open-browser.mjs';
 
 const root = new URL('../', import.meta.url);
 const types = { html: 'text/html', js: 'text/javascript', css: 'text/css', json: 'application/json', txt: 'text/plain' };
@@ -29,9 +29,5 @@ server.on('error', error => {
 server.listen(port, '127.0.0.1', () => {
   const url = `http://127.0.0.1:${server.address().port}`;
   console.log(`Sistema TI3062-06 abierto en ${url}`);
-  if (!process.argv.includes('--open')) return;
-  const command = process.platform === 'win32' ? 'explorer.exe' : process.platform === 'darwin' ? 'open' : 'xdg-open';
-  const browser = spawn(command, [url], { stdio: 'ignore', detached: true });
-  browser.on('error', () => console.log('Abre la dirección anterior en tu navegador.'));
-  browser.unref();
+  if (process.argv.includes('--open')) openBrowser(url);
 });

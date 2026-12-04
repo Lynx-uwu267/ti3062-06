@@ -4,6 +4,15 @@
   "type": "module",
   "scripts": {
     "dev": "node scripts/serve.mjs --open",
-    "build": "node scripts/build.mjs"
+    "build": "node scripts/build.mjs",
+    "portal:local": "node portal/server.mjs --local",
+    "portal:start": "node portal/server.mjs"
+  },
+  "dependencies": {
+    "express": "5.3.0",
+    "pg": "8.23.1"
+  },
+  "devDependencies": {
+    "@electric-sql/pglite": "0.6.1"
   }
 }

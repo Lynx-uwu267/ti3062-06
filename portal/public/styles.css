@@ -1,0 +1,69 @@
+:root {
+  color-scheme: light;
+  font-family: system-ui, -apple-system, "Segoe UI", sans-serif;
+  color: #142a25;
+  background: #f0f4ef;
+  --green: #176451;
+  --dark: #0d3b35;
+  --muted: #465b52;
+  --line: #d8e4db;
+}
+* { box-sizing: border-box; }
+html { scroll-padding-top: 1rem; }
+body { margin: 0; min-width: 320px; }
+button, input, select { font: inherit; }
+button { cursor: pointer; }
+button:disabled { opacity: .6; cursor: default; }
+[hidden] { display: none !important; }
+:focus-visible { outline: 3px solid #31846e; outline-offset: 3px; }
+.skip-link { position: fixed; z-index: 1; left: 1rem; top: .5rem; background: white; padding: .6rem; transform: translateY(-150%); }
+.skip-link:focus { transform: none; }
+.frame { width: min(100% - 2rem, 74rem); margin-inline: auto; }
+.bar { background: #fff; border-bottom: 1px solid var(--line); }
+.nav-wrap, .history-head { display: flex; align-items: center; justify-content: space-between; gap: 1rem; }
+.nav-wrap { min-height: 4rem; }
+.brand { display: flex; align-items: center; gap: .55rem; font-weight: 760; font-size: 1.05rem; }
+.brand-mark { display: inline-grid; place-items: center; width: 2rem; height: 2rem; border-radius: .38rem; background: var(--dark); color: #fff; }
+nav { display: flex; gap: clamp(.65rem, 2vw, 1.5rem); flex-wrap: wrap; }
+nav a { color: var(--dark); text-decoration: none; font-weight: 590; font-size: .9rem; }
+nav a:hover { text-decoration: underline; }
+main { padding-block: 1.5rem 3rem; }
+.hero { background: #103f36; color: #fff; border-radius: .88rem; padding: clamp(1.2rem, 4vw, 2.5rem); display: flex; gap: 1.1rem; align-items: end; justify-content: space-between; }
+.hero p { margin: .5rem 0 0; color: #d9eee5; }
+.hero .meta { margin-top: 0; font-size: .84rem; font-weight: 690; letter-spacing: .06em; text-transform: uppercase; }
+h1 { font-size: clamp(1.8rem, 5vw, 3.1rem); line-height: 1.11; margin: .5rem 0 0; letter-spacing: -.04em; }
+h2 { font-size: 1.28rem; margin: 0 0 1rem; letter-spacing: -.025em; }
+.metrics, .workspace { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: .9rem; margin-block: .9rem; }
+.metric, .panel { background: #fff; border: 1px solid var(--line); border-radius: .68rem; padding: clamp(.9rem, 2vw, 1.35rem); min-width: 0; }
+.metric { display: flex; justify-content: space-between; align-items: center; gap: .5rem; }
+.metric span { font-size: .95rem; color: var(--muted); }
+.metric strong { color: var(--dark); font-size: 1.52rem; }
+form { display: grid; gap: .38rem; }
+label { display: block; font-size: .9rem; font-weight: 670; }
+input, select { width: 100%; min-width: 0; min-height: 2.55rem; color: #142a25; background: #fff; border: 1px solid #bacdc0; border-radius: .4rem; padding: .45rem .65rem; margin-bottom: .22rem; }
+select:disabled { background: #f1f5f2; }
+.dates { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: .7rem; }
+.dates label { margin-bottom: .38rem; }
+.form-footer { margin-top: .4rem; }
+.button { display: inline-flex; align-items: center; min-height: 2.5rem; padding: .45rem .8rem; border: 1px solid transparent; border-radius: .43rem; color: #fff; background: var(--green); text-decoration: none; font-size: .9rem; font-weight: 680; }
+.button:hover:enabled { background: var(--dark); }
+.secondary { background: white; border-color: #bacdc0; color: var(--dark); }
+.secondary:hover:enabled { background: #e7f1eb; }
+.hero-button { background: #d8f0e3; color: #123e33; white-space: nowrap; }
+.hero-button:hover { background: #fff; }
+.history-head { margin-bottom: .75rem; }
+.history-head h2 { margin: 0; }
+.message { margin: .4rem 0 0; color: var(--muted); overflow-wrap: anywhere; }
+.message[data-error="true"] { color: #962e38; }
+.table-wrap { overflow: auto; }
+table { border-collapse: collapse; width: 100%; font-size: .91rem; }
+th, td { text-align: left; padding: .65rem; border-bottom: 1px solid var(--line); overflow-wrap: anywhere; vertical-align: top; }
+th { background: #eff5f0; }
+@media (max-width: 680px) {
+  .nav-wrap, .hero { align-items: flex-start; flex-direction: column; }
+  .nav-wrap { padding-block: .7rem; gap: .5rem; }
+  .workspace { grid-template-columns: 1fr; }
+}
+@media (max-width: 400px) {
+  .dates { grid-template-columns: 1fr; gap: .22rem; }
+}

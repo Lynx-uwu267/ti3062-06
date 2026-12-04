@@ -1,0 +1,84 @@
+<!doctype html>
+<html lang="es-CL">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="Registro y consulta de préstamos de equipos de laboratorio.">
+  <meta name="theme-color" content="#0d3b35">
+  <title>Préstamos de laboratorio · TI3062-06</title>
+  <link rel="stylesheet" href="/styles.css">
+  <script type="module" src="/portal.js"></script>
+</head>
+<body>
+  <a class="skip-link" href="#principal">Saltar al contenido</a>
+  <header class="bar">
+    <div class="frame nav-wrap">
+      <span class="brand"><span class="brand-mark" aria-hidden="true">L</span> Laboratorio</span>
+      <nav aria-label="Secciones del portal">
+        <a href="#prestamo">Registrar préstamo</a>
+        <a href="#equipos">Equipos</a>
+        <a href="#historial">Historial</a>
+      </nav>
+    </div>
+  </header>
+  <main class="frame" id="principal" tabindex="-1">
+    <header class="hero">
+      <div>
+        <p class="meta">TI3062-06 · Portal de laboratorio</p>
+        <h1>Préstamos de equipos</h1>
+        <p>Registra equipos, asigna préstamos y consulta el historial del laboratorio.</p>
+      </div>
+      <a class="button hero-button" href="#prestamo">Registrar préstamo</a>
+    </header>
+
+    <section class="metrics" aria-label="Resumen de registros">
+      <div class="metric"><span>Equipos registrados</span><strong id="equipment-total">…</strong></div>
+      <div class="metric"><span>Préstamos registrados</span><strong id="loan-total">…</strong></div>
+    </section>
+
+    <div class="workspace">
+      <section class="panel" id="prestamo" aria-labelledby="loan-title">
+        <h2 id="loan-title">Nuevo préstamo</h2>
+        <form id="loan-form">
+          <label for="loan-equipment">Equipo</label>
+          <select id="loan-equipment" name="equipo_id" required disabled><option value="">Cargando equipos…</option></select>
+          <label for="loan-requester">Código del solicitante</label>
+          <input id="loan-requester" name="solicitante_codigo" placeholder="LAB-06-A" maxlength="32" pattern="[A-Za-z0-9\-]{2,32}" required>
+          <div class="dates">
+            <div><label for="loan-date">Fecha del préstamo</label><input id="loan-date" name="prestado_en" type="date" required></div>
+            <div><label for="loan-due">Devolución prevista</label><input id="loan-due" name="devolucion_prevista" type="date" required></div>
+          </div>
+          <div class="form-footer"><button id="loan-submit" class="button" disabled>Guardar préstamo</button></div>
+          <p id="loan-message" class="message" role="status" hidden></p>
+        </form>
+      </section>
+
+      <section class="panel" id="equipos" aria-labelledby="equipment-title">
+        <h2 id="equipment-title">Alta de equipo</h2>
+        <form id="equipment-form">
+          <label for="equipment-code">Código</label>
+          <input id="equipment-code" name="codigo" placeholder="EQ-006" maxlength="24" pattern="[A-Za-z0-9\-]{2,24}" required>
+          <label for="equipment-name">Nombre</label>
+          <input id="equipment-name" name="nombre" placeholder="Multímetro digital" maxlength="100" required>
+          <label for="equipment-category">Categoría</label>
+          <input id="equipment-category" name="categoria" placeholder="Instrumentación" maxlength="60" required>
+          <div class="form-footer"><button class="button secondary">Guardar equipo</button></div>
+          <p id="equipment-message" class="message" role="status" hidden></p>
+        </form>
+      </section>
+    </div>
+
+    <section class="panel history" id="historial" aria-labelledby="history-title">
+      <header class="history-head"><h2 id="history-title">Historial de préstamos</h2><button id="refresh" class="button secondary" type="button">Actualizar</button></header>
+      <p id="history-message" class="message" role="status">Cargando préstamos…</p>
+      <div class="table-wrap" id="loan-table" role="region" aria-label="Tabla de préstamos" tabindex="0" hidden>
+        <table aria-labelledby="history-title">
+          <thead><tr><th scope="col">Equipo</th><th scope="col">Solicitante</th><th scope="col">Fecha del préstamo</th><th scope="col">Devolución prevista</th></tr></thead>
+          <tbody id="loan-rows"></tbody>
+        </table>
+      </div>
+    </section>
+    <noscript>Activa JavaScript para registrar y consultar préstamos.</noscript>
+  </main>
+</body>
+</html>
