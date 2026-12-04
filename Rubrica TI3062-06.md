@@ -9,7 +9,7 @@ Revisión de las páginas 7 y 8 de la pauta. El estado indica qué evidencia exi
 | 4.1.1.G.3 · Requisitos funcionales y no funcionales | 4 | Seis RF y siete RNF con criterio de aceptación y vínculos con NIST. Véase Problemática y requerimientos. |
 | 4.1.1.G.4 · Dependencias y limitaciones | 4 | Dependencias identificadas en el sistema. us-east-1a, Ubuntu, EC2, PostgreSQL, EBS y TLS para IPv4 condicionan disponibilidad, operación y recuperación. |
 | 4.1.2.G.5 · Alternativas cloud | 4 | AWS EC2/VPC/EBS y Azure Virtual Machines/VNet/Managed Disks comparados con dimensionamiento común. |
-| 4.1.2.G.6 · Análisis de alternativas | 4 | Estimaciones mensuales comparables y supuestos trazables en Alternativas cloud. Los totales se calcularon con tarifas oficiales y enlaces a las calculadoras. Las cotizaciones interactivas guardadas quedan pendientes. |
+| 4.1.2.G.6 · Análisis de alternativas | 4 | Cotización de AWS guardada con ajuste de USD 1,00 por snapshots según tarifa EBS y exportación original de Azure. Ambos escenarios y fuentes constan en Alternativas cloud. |
 | 4.1.2.G.7 · Tabla comparativa | 4 | Tabla comparativa y justificación disponibles en la aplicación y en el PDF. Se relacionan costos, seguridad, disponibilidad y limitaciones del laboratorio. |
 | 4.1.2.G.8 · Selección y Gobierno TI | 4 | Se eligió AWS Academy por el requisito académico y su capacidad de segmentación. Gobierno TI asigna custodia, privilegios, monitoreo, continuidad y copias por rol. |
 | 4.1.3.G.9 · Componentes con control de acceso | 4 | Roles por servidor, sudo limitado, llave y TOTP, cuenta exclusiva PostgreSQL y origen permitido. E-AWS-04, E-AWS-06, E-AWS-07 y E-AWS-09. |
@@ -36,10 +36,10 @@ Escenario de comparación en USD al 4 de diciembre de 2026. Dos máquinas Linux 
 
 | Componente | AWS us-east-1 | Azure East US |
 | --- | ---: | ---: |
-| Cómputo Linux, 2 vCPU, 4 GiB por instancia | 2 × 730 × USD 0,0418 | 2 × 730 × USD 0,0416 |
+| Cómputo Linux, 2 vCPU, 4 GiB por instancia | 2 × 730 × USD 0,0416 | 2 × 730 × USD 0,0416 |
 | Tres volúmenes | 3 × 32 × USD 0,08 | 3 × USD 2,40 |
 | Snapshots, 20 GB facturables | 20 × USD 0,05 | 20 × USD 0,132 |
 | IPv4 pública | 730 × USD 0,005 | 730 × USD 0,005 |
-| Estimación mensual | **USD 73,36** | **USD 74,23** |
+| Estimación mensual | **USD 73,07** | **USD 74,23** |
 
-Los importes se reconstruyeron con los precios oficiales. El JSON enlaza las calculadoras correspondientes. Para la entrega formal, exportar o capturar en cada calculadora el desglose del escenario con los tamaños que efectivamente permita el laboratorio. [EC2 T3](https://aws.amazon.com/ec2/instance-types/t3/) · [EBS](https://aws.amazon.com/ebs/pricing/) · [VPC e IPv4](https://aws.amazon.com/vpc/pricing/) · [Catálogo minorista de Azure](https://learn.microsoft.com/en-us/rest/api/cost-management/retail-prices/azure-retail-prices) · [Calculadora AWS](https://calculator.aws/) · [Calculadora Azure](https://azure.microsoft.com/pricing/calculator/)
+La cotización de AWS cubre cómputo, discos e IPv4 por USD 72,07. El total comparable agrega USD 1,00 por 20 GB de snapshots estándar a tarifa EBS. El archivo original de Azure incluye todo el escenario por USD 74,226, mostrado como USD 74,23. [Estimación oficial de AWS](https://calculator.aws/#/estimate?id=0817e53360120d8be7111f652046c6a8aaf3aa813) · [Tarifa de snapshots EBS](https://aws.amazon.com/ebs/pricing/#Pricing) · [Exportación de Azure Pricing Calculator](costos/estimacion-azure-ti3062-06.xlsx)

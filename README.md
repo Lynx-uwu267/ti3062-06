@@ -71,7 +71,7 @@ La matriz inicial incluye pruebas complementarias de restauración, rendimiento,
 2. El proyecto `ti3062-06` usa [carga directa de Cloudflare Pages](https://developers.cloudflare.com/pages/get-started/direct-upload/). Para una actualización, ejecuta `node scripts/build.mjs` y carga el contenido de `dist` desde el proyecto de Pages. GitHub conserva la fuente y el historial de la rama `main`.
 3. Abre el sitio publicado, importa el JSON más reciente si trabajaste en otro navegador y revisa la portada. Versiona el JSON de entrega como `data/proyecto-06.json`, genera el informe desde el sitio y comprueba la infraestructura durante la defensa.
 
-El JSON publicado incluye la implementación y las evidencias de AWS Academy del 4 de diciembre de 2026. Las jornadas conservan el orden del plan y las fechas indican el día de ejecución registrado. P1–P8 y las pruebas complementarias aprobadas están documentadas en el sistema. Las estimaciones mensuales se calcularon con las tarifas oficiales enlazadas en la rúbrica.
+El JSON publicado incluye la implementación y las evidencias de AWS Academy del 4 de diciembre de 2026. Las jornadas conservan el orden del plan y las fechas indican el día de ejecución registrado. P1–P8 y las pruebas complementarias aprobadas están documentadas en el sistema. Las estimaciones mensuales tienen respaldo en la cotización oficial de AWS, la tarifa de snapshots EBS y la exportación de Azure Pricing Calculator enlazadas en la rúbrica.
 
 ## Arranque para la defensa
 
