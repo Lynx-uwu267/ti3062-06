@@ -9,6 +9,8 @@ El asistente de la Evaluación 4 registra la planificación, los requerimientos,
 
 [Plan previo de la Evaluación 4](./Plan%20previo%20Evaluacion%204%20TI3062-06.md)
 
+[Revisión de los 24 indicadores de la rúbrica](./Rubrica%20TI3062-06.md)
+
 ## Abrir y usar el sistema
 
 1. En Windows, abre **Iniciar TI3062-06.cmd**. Puedes iniciar el servidor con `node scripts/serve.mjs` y abrir `http://127.0.0.1:8060/` en Brave. Mantén abierta la consola del servidor mientras lo usas.
@@ -39,6 +41,8 @@ En `bd-06`, crear `ti3062_06` y la cuenta de servicio `svc_prestamos06` con un u
 La [Unidad 4 en el AAI](https://aai.inacap.cl/course/section.php?id=253439) contiene una guía general que describe un informe grupal. La pauta específica adjunta para esta evaluación establece trabajo individual en AWS Academy, un sistema de gestión y un PDF generado desde los datos registrados. Este proyecto aplica esas especificaciones.
 
 ## Secuencia de trabajo para el laboratorio
+
+La [plantilla de CloudFormation](infra/aws-academy.yml) describe la red, las reglas, dos instancias Ubuntu y el disco de respaldos. Si CloudFormation está habilitado en AWS Academy, cargarla con una zona, una AMI Ubuntu, el tipo permitido, una llave existente y la IP administrativa `/32`. La tabla privada queda con ruta local y la base usa `10.6.2.10`. El disco debe configurarse con LUKS en el sistema operativo, y la instalación, el endurecimiento y las pruebas se acreditan después de ejecutar los procedimientos. [Referencia de AWS CloudFormation para EC2](https://docs.aws.amazon.com/AWSCloudFormation/latest/TemplateReference/aws-resource-ec2-instance.html)
 
 1. Confirma las fechas de trabajo y defensa. Pon fechas, responsables y dependencias en **Planificación**. Calcula un costo mensual comparable con las calculadoras de [AWS](https://calculator.aws/) y [Microsoft Azure](https://azure.microsoft.com/pricing/calculator/). Registra región, tipo de máquina, horas, discos, respaldo, IP, transferencia, moneda y fuente de cada precio.
 2. Crea `VPC-06` (`10.6.0.0/16`), la subred pública `10.6.1.0/24` con ruta a `IGW-06` y la privada `10.6.2.0/24` con tabla propia. En el estado final la subred privada debe tener solo ruta local y carecer de asignación automática de IP pública. En los CIDR el octeto se escribe `6`.

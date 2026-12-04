@@ -5,7 +5,7 @@
     "title": "Préstamos de equipos de laboratorio",
     "student": "Maximiliano Luis Aníbal Correa Castillo",
     "site": "",
-    "repository": ""
+    "repository": "https://github.com/Lynx-uwu267/ti3062-06"
   },
   "context": {
     "problem": "El laboratorio necesita centralizar los préstamos de equipos para identificar qué equipo salió, cuándo debe regresar y qué registros se deben recuperar ante una pérdida.",
@@ -322,9 +322,9 @@
       "services": "EC2 Ubuntu, VPC, subredes y Security Groups, EBS y snapshots.",
       "security": "Filtrado por SG, base privada, firewall de host y medidas de Ubuntu Server según la pauta.",
       "availability": "Una zona para el laboratorio. Snapshots y respaldos para restaurar.",
-      "cost": "",
+      "cost": "USD 73,36/mes estimados",
       "source": "https://calculator.aws/",
-      "assumptions": "Por cotizar en la región de laboratorio; 2 VM Linux durante 730 h, discos equivalentes, IPv4 pública, almacenamiento de copias y transferencia semejante.",
+      "assumptions": "Escenario de referencia comercial us-east-1, USD y 730 h. Dos t3.medium Linux (2 vCPU, 4 GiB) × USD 0,0418/h = 61,03. Tres discos gp3 de 32 GB × USD 0,08/GB-mes = 7,68. Snapshots estándar con 20 GB facturables × USD 0,05 = 1,00. Una IPv4 pública × USD 0,005/h = 3,65. Precios de catálogo AWS consultados el 4-12-2026. Sin NAT permanente, impuestos, descuentos, transferencia variable ni créditos excedentes. El costo no representa consumo comprobado del laboratorio.",
       "benefits": "Cumple la plataforma exigida y permite referenciar el SG web como origen del puerto de base de datos.",
       "limitations": "Las capacidades del laboratorio difieren de una cuenta comercial estándar.",
       "risks": "Fin de la sesión del laboratorio, indisponibilidad de zona, costo de capacidades si se replica fuera del laboratorio."
@@ -334,9 +334,9 @@
       "services": "Azure Virtual Machines Ubuntu, Virtual Network, Network Security Groups, Managed Disks y snapshots.",
       "security": "Subred privada, reglas de NSG, filtrado de origen y controles de Ubuntu.",
       "availability": "Zona única para comparar y recuperación desde copia. La selección de zona depende de disponibilidad regional.",
-      "cost": "",
+      "cost": "USD 74,23/mes estimados",
       "source": "https://azure.microsoft.com/pricing/calculator/",
-      "assumptions": "Por cotizar en zona y región comparables; 2 VM Linux durante 730 h, discos equivalentes, IP pública, almacenamiento de copias y transferencia semejante.",
+      "assumptions": "Escenario de referencia comercial East US, USD y 730 h. Dos B2s Linux (2 vCPU, 4 GiB) × USD 0,0416/h = 60,74. Tres Standard SSD E4 LRS de 32 GiB × USD 2,40/mes = 7,20. Snapshots LRS con 20 GB facturables × USD 0,132 = 2,64. Una IPv4 pública estándar × USD 0,005/h = 3,65. Azure Retail Prices consultada el 4-12-2026. Sin impuestos, descuentos, transferencia variable ni cargos dependientes de operaciones.",
       "benefits": "Arquitectura equivalente y continuidad con el análisis de seguridad cloud de la Unidad 2.",
       "limitations": "Los SKU, nombres de servicios y reglas de red requieren ajuste. La ejecución evaluada está definida en AWS Academy.",
       "risks": "Variación regional, diferencias de operación y ausencia de redundancia de zona para el diseño base."

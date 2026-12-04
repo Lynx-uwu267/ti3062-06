@@ -1,0 +1,185 @@
+AWSTemplateFormatVersion: '2010-09-09'
+Description: Red e instancias Ubuntu para el proyecto TI3062-06 en AWS Academy.
+
+Parameters:
+  Zona:
+    Type: AWS::EC2::AvailabilityZone::Name
+    Description: Zona autorizada del laboratorio para las dos subredes.
+  ImagenUbuntu:
+    Type: AWS::EC2::Image::Id
+    Description: AMI oficial Ubuntu Server LTS amd64 para la región del laboratorio.
+  TipoInstancia:
+    Type: String
+    Default: t3.small
+    AllowedValues: [t3.micro, t3.small, t3.medium]
+    Description: Tamaño permitido por AWS Academy.
+  Llave:
+    Type: AWS::EC2::KeyPair::KeyName
+    Description: Llave inicial existente en la cuenta y región del laboratorio.
+  OrigenAdministracion:
+    Type: String
+    AllowedPattern: '^([0-9]{1,3}\.){3}[0-9]{1,3}/32$'
+    ConstraintDescription: Usar solo la IPv4 pública de administración en formato /32.
+
+Resources:
+  Red:
+    Type: AWS::EC2::VPC
+    Properties:
+      CidrBlock: 10.6.0.0/16
+      EnableDnsSupport: true
+      EnableDnsHostnames: true
+      Tags: [{Key: Name, Value: VPC-06}]
+  Internet:
+    Type: AWS::EC2::InternetGateway
+    Properties:
+      Tags: [{Key: Name, Value: IGW-06}]
+  ConexionInternet:
+    Type: AWS::EC2::VPCGatewayAttachment
+    Properties:
+      VpcId: !Ref Red
+      InternetGatewayId: !Ref Internet
+  Publica:
+    Type: AWS::EC2::Subnet
+    Properties:
+      VpcId: !Ref Red
+      AvailabilityZone: !Ref Zona
+      CidrBlock: 10.6.1.0/24
+      MapPublicIpOnLaunch: false
+      Tags: [{Key: Name, Value: publica-06}]
+  Privada:
+    Type: AWS::EC2::Subnet
+    Properties:
+      VpcId: !Ref Red
+      AvailabilityZone: !Ref Zona
+      CidrBlock: 10.6.2.0/24
+      MapPublicIpOnLaunch: false
+      Tags: [{Key: Name, Value: privada-06}]
+  RutasPublicas:
+    Type: AWS::EC2::RouteTable
+    Properties:
+      VpcId: !Ref Red
+      Tags: [{Key: Name, Value: rutas-publica-06}]
+  RutasPrivadas:
+    Type: AWS::EC2::RouteTable
+    Properties:
+      VpcId: !Ref Red
+      Tags: [{Key: Name, Value: rutas-privada-06}]
+  RutaInternet:
+    Type: AWS::EC2::Route
+    DependsOn: ConexionInternet
+    Properties:
+      RouteTableId: !Ref RutasPublicas
+      DestinationCidrBlock: 0.0.0.0/0
+      GatewayId: !Ref Internet
+  AsociacionPublica:
+    Type: AWS::EC2::SubnetRouteTableAssociation
+    Properties:
+      RouteTableId: !Ref RutasPublicas
+      SubnetId: !Ref Publica
+  AsociacionPrivada:
+    Type: AWS::EC2::SubnetRouteTableAssociation
+    Properties:
+      RouteTableId: !Ref RutasPrivadas
+      SubnetId: !Ref Privada
+  GrupoWeb:
+    Type: AWS::EC2::SecurityGroup
+    Properties:
+      VpcId: !Ref Red
+      GroupDescription: Portal publico y administracion restringida de web-06.
+      GroupName: web-06-ingress
+      Tags: [{Key: Name, Value: sg-web-06}]
+      SecurityGroupIngress:
+        - {IpProtocol: tcp, FromPort: 80, ToPort: 80, CidrIp: '0.0.0.0/0'}
+        - {IpProtocol: tcp, FromPort: 443, ToPort: 443, CidrIp: '0.0.0.0/0'}
+        - IpProtocol: tcp
+          FromPort: 22
+          ToPort: 22
+          CidrIp: !Ref OrigenAdministracion
+  GrupoBd:
+    Type: AWS::EC2::SecurityGroup
+    Properties:
+      VpcId: !Ref Red
+      GroupDescription: PostgreSQL privado y salto SSH desde web-06.
+      GroupName: bd-06-ingress
+      Tags: [{Key: Name, Value: sg-bd-06}]
+      SecurityGroupIngress:
+        - IpProtocol: tcp
+          FromPort: 5432
+          ToPort: 5432
+          SourceSecurityGroupId: !Ref GrupoWeb
+        - {IpProtocol: tcp, FromPort: 22, ToPort: 22, CidrIp: '10.6.1.10/32'}
+  Web:
+    Type: AWS::EC2::Instance
+    DependsOn: [RutaInternet, AsociacionPublica]
+    Properties:
+      ImageId: !Ref ImagenUbuntu
+      InstanceType: !Ref TipoInstancia
+      KeyName: !Ref Llave
+      MetadataOptions: {HttpTokens: required, HttpPutResponseHopLimit: 1}
+      NetworkInterfaces:
+        - DeviceIndex: '0'
+          SubnetId: !Ref Publica
+          GroupSet: [!Ref GrupoWeb]
+          PrivateIpAddress: 10.6.1.10
+          AssociatePublicIpAddress: true
+          DeleteOnTermination: true
+      Tags: [{Key: Name, Value: web-06}]
+      UserData:
+        Fn::Base64: |
+          #cloud-config
+          hostname: web-06
+          preserve_hostname: false
+          manage_etc_hosts: true
+          ssh_pwauth: false
+          disable_root: true
+  BaseDeDatos:
+    Type: AWS::EC2::Instance
+    DependsOn: AsociacionPrivada
+    Properties:
+      ImageId: !Ref ImagenUbuntu
+      InstanceType: !Ref TipoInstancia
+      KeyName: !Ref Llave
+      MetadataOptions: {HttpTokens: required, HttpPutResponseHopLimit: 1}
+      NetworkInterfaces:
+        - DeviceIndex: '0'
+          SubnetId: !Ref Privada
+          GroupSet: [!Ref GrupoBd]
+          PrivateIpAddress: 10.6.2.10
+          AssociatePublicIpAddress: false
+          DeleteOnTermination: true
+      Tags: [{Key: Name, Value: bd-06}]
+      UserData:
+        Fn::Base64: |
+          #cloud-config
+          hostname: bd-06
+          preserve_hostname: false
+          manage_etc_hosts: true
+          ssh_pwauth: false
+          disable_root: true
+  DiscoRespaldos:
+    Type: AWS::EC2::Volume
+    Properties:
+      AvailabilityZone: !Ref Zona
+      VolumeType: gp3
+      Size: 32
+      Tags: [{Key: Name, Value: respaldos-06}]
+  MontajeDisco:
+    Type: AWS::EC2::VolumeAttachment
+    Properties:
+      InstanceId: !Ref BaseDeDatos
+      VolumeId: !Ref DiscoRespaldos
+      Device: /dev/sdf
+
+Outputs:
+  IdVpc:
+    Value: !Ref Red
+  IdRutasPrivadas:
+    Value: !Ref RutasPrivadas
+  WebIpv4Publica:
+    Value: !GetAtt Web.PublicIp
+  WebIpv4Privada:
+    Value: !GetAtt Web.PrivateIp
+  BdIpv4Privada:
+    Value: !GetAtt BaseDeDatos.PrivateIp
+  IdVolumenRespaldos:
+    Value: !Ref DiscoRespaldos
