@@ -2,7 +2,8 @@
 
 - **Autor del proyecto** — Maximiliano Luis Aníbal Correa Castillo
 - **Tema** — Préstamos de equipos de laboratorio
-- **Dirección de publicación prevista** — `https://ti3062-06.pages.dev` (pendiente de desplegar)
+- **Sitio publicado** — [ti3062-06.pages.dev](https://ti3062-06.pages.dev)
+- **Repositorio público** — [Lynx-uwu267/ti3062-06](https://github.com/Lynx-uwu267/ti3062-06)
 - **Archivo de datos** — [`data/proyecto-06.json`](data/proyecto-06.json)
 
 El asistente de la Evaluación 4 registra la planificación, los requerimientos, el análisis cloud, los controles NIST, la implementación y el cierre. Genera y descarga el informe PDF desde el proyecto guardado en el navegador. El portal de préstamos registra equipos y préstamos en PostgreSQL y consulta su historial.
@@ -66,7 +67,7 @@ La matriz inicial incluye pruebas complementarias de restauración, rendimiento,
 ## Publicación y entrega
 
 1. Usa el repositorio público `ti3062-06` de tu cuenta de GitHub. Antes de publicar, revisa el contenido del JSON y de las capturas para que las evidencias estén libres de llaves privadas, secretos MFA, códigos QR y códigos de emergencia. Mantén los cambios de implementación en commits sucesivos.
-2. Vincula ese repositorio a un proyecto de [Cloudflare Pages](https://developers.cloudflare.com/pages/configuration/git-integration/) llamado `ti3062-06`. Selecciona la rama que usarás para producción, usa `node scripts/build.mjs` como comando de construcción y `dist` como directorio de salida. Para preparar los archivos localmente, ejecuta el mismo comando.
-3. Abre la URL resultante, importa el JSON más reciente y completa la portada con las URL verificadas. Exporta el JSON de entrega como `data/proyecto-06.json`, genera el informe final desde el sistema y deja la infraestructura disponible para la defensa.
+2. El proyecto `ti3062-06` usa [carga directa de Cloudflare Pages](https://developers.cloudflare.com/pages/get-started/direct-upload/). Para una actualización, ejecuta `node scripts/build.mjs` y carga el contenido de `dist` desde el proyecto de Pages. GitHub conserva la fuente y el historial de la rama `main`.
+3. Abre el sitio publicado, importa el JSON más reciente si trabajaste en otro navegador y revisa la portada. Versiona el JSON de entrega como `data/proyecto-06.json`, genera el informe desde el sitio y comprueba la infraestructura durante la defensa.
 
 El JSON inicial contiene el diseño propuesto. Completa las fechas, estimaciones de costo, datos reales de AWS Academy, configuraciones realizadas, evidencias y resultados de las pruebas a medida que se ejecuten.
