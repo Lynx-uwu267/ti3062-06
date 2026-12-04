@@ -12,11 +12,11 @@ El asistente de la Evaluación 4 registra la planificación, los requerimientos,
 ## Abrir y usar el sistema
 
 1. En Windows, abre **Iniciar TI3062-06.cmd**. Puedes iniciar el servidor con `node scripts/serve.mjs` y abrir `http://127.0.0.1:8060/` en Brave. Mantén abierta la consola del servidor mientras lo usas.
-2. Revisa la portada y abre los módulos de la izquierda. Usa **Editar** o **Añadir** y guarda cada registro. Las evidencias pueden llevar una captura y se vinculan por ID a una tarea o a un control.
+2. Revisa la portada y abre los módulos de la izquierda. Usa **Editar** o **Añadir** y guarda cada registro. Indica el área de cada entrada de implementación. Identifica el entorno de cada captura y vincúlala por ID a una tarea o a un control. Para P1–P8, indica la fecha de ejecución y enlaza las capturas correspondientes de AWS Academy.
 3. Usa **Exportar JSON** para respaldar el proyecto completo. **Importar JSON** restaura el proyecto desde un respaldo y reemplaza el contenido guardado en ese mismo origen del navegador. El JSON inicial es un punto de partida y se carga en un navegador sin datos locales.
-4. Usa **Generar PDF**. El PDF contiene la portada y las siete secciones de la pauta, incluidas las capturas guardadas. Para ensayar la defensa, edita un campo, guárdalo y comprueba el cambio en un segundo PDF.
+4. Abre **Documento** para revisar los ocho apartados de la pauta. Usa **Generar PDF** para descargar la portada, el índice navegable, el cronograma y las siete secciones con sus capturas. El documento se marca como borrador mientras falten datos de entrega. Para ensayar la defensa, edita un campo, guárdalo y comprueba el cambio en un segundo PDF.
 
-Los datos de un sitio local y los de Cloudflare Pages se guardan por separado. Transfiere el proyecto usando el JSON. La aplicación utiliza HTML, CSS y módulos JavaScript. jsPDF 4.2.1 se sirve desde el proyecto con su licencia MIT.
+Los datos de un sitio local y los de Cloudflare Pages se guardan por separado en IndexedDB. La primera apertura conserva la lectura de los registros guardados por la versión anterior. Transfiere el proyecto entre orígenes usando el JSON. La aplicación utiliza HTML, CSS y módulos JavaScript. jsPDF 4.2.1 se sirve desde el proyecto con su licencia MIT.
 
 ## Abrir el portal de préstamos
 

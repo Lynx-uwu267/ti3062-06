@@ -1,8 +1,10 @@
-import { groups, sections, summarize } from './model.js';
+import { groups, parseIds, sections, summarize } from './model.js';
+import { reviewProject } from './review.js';
 
-const INK = '#222740';
-const ACCENT = '#4a3cb4';
-const MUTED = '#525b73';
+const INK = '#1c2938';
+const ACCENT = '#176858';
+const MUTED = '#536579';
+const LINE = '#dce4eb';
 const TOP = 21;
 const BOTTOM = 278;
 const LEFT = 17;
@@ -20,10 +22,22 @@ export function createReport(project, now = new Date()) {
   if (!JsPDF) throw new Error('La biblioteca de PDF aún no está disponible.');
   const doc = new JsPDF({ unit: 'mm', format: 'a4', compress: true });
   let y = TOP;
+  let activeSection = '';
+  const pageSections = new Map();
+  const review = reviewProject(project);
+  const draft = review.pending.length > 0;
+  const controlTests = new Map();
+  for (const test of project.tests) {
+    for (const control of parseIds(test.controls)) {
+      if (!controlTests.has(control)) controlTests.set(control, []);
+      controlTests.get(control).push(`${test.id} (${test.status})`);
+    }
+  }
   const date = new Intl.DateTimeFormat('es-CL', { timeZone: 'America/Santiago', dateStyle: 'long' }).format(now);
 
   function page() {
     doc.addPage();
+    pageSections.set(doc.getNumberOfPages(), activeSection);
     y = TOP;
   }
 
@@ -74,7 +88,12 @@ export function createReport(project, now = new Date()) {
       if (group.singular && ['id', 'title'].includes(item.key)) continue;
       if (item.type === 'image') {
         if (!row.image) { field('Captura', ''); continue; }
-        const properties = doc.getImageProperties(row.image);
+        let properties;
+        try {
+          properties = doc.getImageProperties(row.image);
+        } catch {
+          throw new Error(`La captura ${row.id} no se puede abrir. Reemplázala en Implementación.`);
+        }
         const scale = Math.min(WIDTH / properties.width, 122 / properties.height);
         const width = properties.width * scale;
         const height = properties.height * scale;
@@ -86,6 +105,7 @@ export function createReport(project, now = new Date()) {
       }
       field(item.label, row[item.key]);
     }
+    if (group === groups.controls) field('Pruebas vinculadas', controlTests.get(row.id)?.join(', '));
     y += 2.2;
   }
 
@@ -102,12 +122,12 @@ export function createReport(project, now = new Date()) {
     const draw = (lines, header) => {
       const height = heightOf(lines);
       let x = LEFT;
-      doc.setDrawColor('#dbdef0');
+      doc.setDrawColor(LINE);
       doc.setFont('helvetica', header ? 'bold' : 'normal');
       doc.setFontSize(size);
       lines.forEach((cell, index) => {
         const width = columns[index][2];
-        doc.setFillColor(header ? '#edeafb' : '#ffffff');
+        doc.setFillColor(header ? '#e9f4f1' : '#ffffff');
         doc.rect(x, y, width, height, 'FD');
         doc.setTextColor(header ? ACCENT : INK);
         for (const [line, value] of cell.entries()) doc.text(value, x + pad, y + pad + line * lineHeight, { baseline: 'top' });
@@ -134,14 +154,30 @@ export function createReport(project, now = new Date()) {
     y += 6;
   }
 
+  function schedule() {
+    paragraph(groups.tasks.title, { size: 12.5, lineHeight: 6.2, color: ACCENT, bold: true });
+    y += 2;
+    table([['id', 'ID', 13], ['title', 'Tarea e hito', 53], ['owner', 'Responsable y rol', 33], ['dates', 'Cronograma', 34], ['dependencies', 'Depende de', 22], ['status', 'Estado', 21]],
+      project.tasks.map(task => ({
+        ...task,
+        title: `${task.title}\nHito: ${task.milestone || 'Pendiente'}`,
+        owner: `${task.owner || 'Pendiente'}\n${task.role}`,
+        dates: [task.schedule, `Inicio: ${task.start || 'Pendiente'}`, `Término: ${task.end || 'Pendiente'}`].filter(Boolean).join('\n'),
+        dependencies: task.dependencies || 'Ninguna',
+      })));
+  }
+
   doc.setProperties({ title: printable(project.project.title), author: printable(project.project.student), subject: `TI3062-${project.listNumber}` });
-  doc.setFillColor('#292653');
-  doc.rect(0, 0, 210, 88, 'F');
-  y = 31;
-  paragraph(`TI3062-${project.listNumber}  |  EVALUACIÓN 4`, { size: 11, color: '#dddaff', bold: true });
-  y += 6;
-  paragraph('Informe técnico', { size: 28, lineHeight: 11, color: '#ffffff', bold: true });
-  y = 99;
+  doc.setFillColor('#132c39');
+  doc.rect(0, 0, 210, 75, 'F');
+  doc.setFillColor('#a9e8d3');
+  doc.rect(LEFT, 18, 11, 1.3, 'F');
+  y = 27;
+  paragraph(`TI3062-${project.listNumber}  |  EVALUACIÓN 4`, { size: 11, color: '#a9e8d3', bold: true });
+  y += 5;
+  paragraph('Informe técnico', { size: 30, lineHeight: 12, color: '#ffffff', bold: true });
+  paragraph('Seguridad en infraestructura cloud y redes', { size: 11, lineHeight: 5, color: '#d4e5eb' });
+  y = 86;
   keep(25);
   paragraph(project.project.title, { size: 19, lineHeight: 8, bold: true });
   y += 7;
@@ -150,10 +186,22 @@ export function createReport(project, now = new Date()) {
   field('Fecha de generación', date);
   field('URL del sistema', project.project.site);
   field('URL del repositorio', project.project.repository);
+  if (draft) field('Estado del documento', 'Borrador con datos pendientes para la entrega.');
 
-  for (const [, , title, keys] of sections) {
+  heading('Contenido');
+  const contents = sections.map(([, , title], index) => {
+    keep(7);
+    const entry = { page: doc.getNumberOfPages(), y };
+    paragraph(`${index + 1}  ${title}`, { size: 10, lineHeight: 6, color: INK });
+    return entry;
+  });
+
+  const firstPages = [];
+  for (const [index, [, , title, keys]] of sections.entries()) {
+    activeSection = `${index + 1}  ${title}`;
     page();
-    heading(title);
+    firstPages.push(doc.getNumberOfPages());
+    heading(activeSection);
     if (keys.includes('tasks')) {
       const summary = summarize(project);
       field('Avance', `${summary.progress}% de tareas completadas. ${Object.entries(summary.byStatus).map(([label, count]) => `${label}: ${count}`).join(' / ')}`);
@@ -161,9 +209,12 @@ export function createReport(project, now = new Date()) {
     if (keys.includes('providers') && project.providers.length) {
       table([['title', 'Proveedor', 23], ['services', 'Servicios', 40], ['security', 'Seguridad', 38], ['availability', 'Disponibilidad', 39], ['cost', 'Costo mensual', 36]], project.providers);
     }
+    if (keys.includes('tests')) field('Pruebas obligatorias', `${review.tested} de 8 con resultado y captura de AWS Academy registrados.`);
+    if (keys.includes('logs')) field('Revisión de evidencias', review.rows.find(row => row.key === 'implementacion').hint);
     for (const key of keys) {
       const group = groups[key];
       const rows = group.singular ? project[key] : [project[key]];
+      if (key === 'tasks' && rows.length) { schedule(); continue; }
       if (!rows.length) {
         paragraph(`${group.title} · Aún no hay registros`, { size: 10, lineHeight: 5.75, color: MUTED, bold: true });
         y += 1.5;
@@ -176,16 +227,29 @@ export function createReport(project, now = new Date()) {
     }
   }
 
+  for (const [index, entry] of contents.entries()) {
+    doc.setPage(entry.page);
+    doc.setFont('helvetica', 'bold');
+    doc.setFontSize(10);
+    doc.setTextColor(ACCENT);
+    doc.text(String(firstPages[index]), LEFT + WIDTH, entry.y, { align: 'right', baseline: 'top' });
+    doc.link(LEFT, entry.y, WIDTH, 5.5, { pageNumber: firstPages[index] });
+  }
+
   const count = doc.getNumberOfPages();
   for (let index = 1; index <= count; index++) {
     doc.setPage(index);
-    doc.setDrawColor('#cbd0e0');
+    doc.setDrawColor(LINE);
     doc.line(LEFT, 283, LEFT + WIDTH, 283);
     doc.setFont('helvetica', 'normal');
     doc.setFontSize(8);
     doc.setTextColor(MUTED);
-    doc.text(`TI3062-${project.listNumber}`, LEFT, 288);
+    doc.text(`TI3062-${project.listNumber}${draft ? '  |  Borrador' : ''}`, LEFT, 288);
     doc.text(`${index} / ${count}`, LEFT + WIDTH, 288, { align: 'right' });
+    if (pageSections.has(index)) {
+      doc.line(LEFT, 15, LEFT + WIDTH, 15);
+      doc.text(printable(pageSections.get(index)), LEFT, 12);
+    }
   }
   return doc;
 }

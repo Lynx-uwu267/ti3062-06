@@ -1,29 +1,31 @@
 export const LIST_NUMBER = '06';
 export const PROJECT_FILE = `proyecto-${LIST_NUMBER}.json`;
-export const IMAGE_LIMIT = 350_000;
-export const PROJECT_LIMIT = 3_500_000;
+export const IMAGE_LIMIT = 500_000;
+export const PROJECT_LIMIT = 32_000_000;
+export const IMPLEMENTATION_AREAS = ['Red y Security Groups', 'Accesos y endurecimiento', 'Portal y base de datos', 'Auditoría', 'Disponibilidad', 'Respaldo y restauración'];
 
 const line = (key, label, required = false) => ({ key, label, required });
 const text = (key, label, required = false) => ({ ...line(key, label, required), type: 'textarea' });
 const date = (key, label) => ({ ...line(key, label), type: 'date' });
 const url = (key, label) => ({ ...line(key, label), type: 'url' });
 const select = (key, label, options) => ({ ...line(key, label, true), type: 'select', options });
+const environment = { ...select('environment', 'Entorno de la captura', ['Local', 'AWS Academy', 'Publicación']), required: false };
 const ids = (key, label, collection, required = false) => ({ ...line(key, label, required), ref: collection });
 
 export const groups = {
   project: { title: 'Portada del proyecto', fields: [line('title', 'Título', true), line('student', 'Estudiante'), url('site', 'URL del sistema'), url('repository', 'URL del repositorio')] },
   context: { title: 'Contexto y alcance', fields: [text('problem', 'Problemática', true), text('actors', 'Actores'), text('processes', 'Procesos afectados'), text('needs', 'Necesidades críticas'), text('features', 'Características clave'), text('dependencies', 'Dependencias'), text('limitations', 'Limitaciones')] },
   choice: { title: 'Selección de proveedor', fields: [line('provider', 'Proveedor seleccionado', true), text('reason', 'Justificación'), ids('requirements', 'RF/RNF asociados', 'requirements'), text('governance', 'Implicancias para Gobierno TI')] },
-  architecture: { title: 'Topología y configuración', fields: [text('network', 'Red y rutas'), text('instances', 'Instancias y servicios'), text('rules', 'Reglas de Security Groups'), text('hardening', 'Endurecimiento de Ubuntu Server'), text('availability', 'Disponibilidad y zona'), text('backup', 'Respaldo, restauración y snapshots')] },
+  architecture: { title: 'Topología y configuración', fields: [line('region', 'Región AWS'), line('zone', 'Zona de disponibilidad'), text('network', 'Red y rutas'), text('instances', 'Instancias y servicios'), text('rules', 'Reglas de Security Groups'), text('hardening', 'Endurecimiento de Ubuntu Server'), text('availability', 'Justificación y medidas de disponibilidad'), text('backup', 'Respaldo, restauración y snapshots')] },
   conclusion: { title: 'Análisis CIA y Gobierno TI', fields: [text('confidentiality', 'Confidencialidad y controles asociados'), text('integrity', 'Integridad y controles asociados'), text('availability', 'Disponibilidad y controles asociados'), text('governance', 'Identidad, acceso, monitoreo, continuidad y respaldo')] },
   milestones: { title: 'Hitos', singular: 'hito', fields: [line('title', 'Hito', true), date('due', 'Fecha objetivo'), text('goal', 'Criterio para completar el hito')] },
   tasks: { title: 'Tareas y cronograma', singular: 'tarea', fields: [line('id', 'ID de tarea', true), line('title', 'Tarea', true), line('owner', 'Responsable'), select('role', 'Rol', ['Administración', 'Desarrollo', 'Auditoría']), line('schedule', 'Jornada del plan'), date('start', 'Inicio'), date('end', 'Término'), line('milestone', 'Hito'), ids('dependencies', 'Tareas de las que depende', 'tasks'), select('status', 'Estado', ['Pendiente', 'En curso', 'Bloqueada', 'Completada'])] },
   requirements: { title: 'Requerimientos funcionales y no funcionales', singular: 'requerimiento', fields: [line('id', 'RF-XX o RNF-XX', true), line('title', 'Requerimiento', true), select('category', 'Categoría', ['Funcional', 'Seguridad', 'Disponibilidad', 'Rendimiento']), text('details', 'Detalle'), text('acceptance', 'Criterio de aceptación')] },
   providers: { title: 'Alternativas cloud', singular: 'alternativa', fields: [line('title', 'Proveedor', true), text('services', 'Servicios equivalentes'), text('security', 'Seguridad'), text('availability', 'Disponibilidad'), line('cost', 'Costo mensual estimado y moneda'), url('source', 'Calculadora oficial o enlace a estimación'), text('assumptions', 'Región, configuración y supuestos de costo'), text('benefits', 'Beneficios'), text('limitations', 'Limitaciones'), text('risks', 'Riesgos')] },
   controls: { title: 'Controles NIST SP 800-53 Rev. 5', singular: 'control', fields: [line('id', 'Código NIST', true), line('title', 'Control', true), text('risk', 'Riesgo mitigado'), text('point', 'Componente y punto de aplicación'), select('layer', 'Capa', ['Identidad', 'Red', 'Aplicación', 'Proveedor']), ids('requirements', 'RF/RNF relacionados', 'requirements', true), text('reason', 'Justificación e integración'), select('status', 'Estado', ['Planificado', 'Implementado', 'Verificado'])] },
-  logs: { title: 'Bitácora de implementación', singular: 'entrada', fields: [date('date', 'Fecha'), line('title', 'Configuración realizada', true), line('owner', 'Responsable'), text('command', 'Comando o archivo modificado'), text('reason', 'Justificación'), ids('tasks', 'Tareas relacionadas', 'tasks'), ids('controls', 'Controles relacionados', 'controls'), ids('evidence', 'Evidencias', 'evidence')] },
-  evidence: { title: 'Evidencias', singular: 'evidencia', fields: [line('id', 'ID de evidencia', true), line('title', 'Título', true), text('description', 'Descripción', true), ids('tasks', 'Tareas relacionadas', 'tasks'), ids('controls', 'Controles relacionados', 'controls'), { key: 'image', label: 'Captura PNG, JPEG o WebP', type: 'image' }] },
-  tests: { title: 'Pruebas de validación', singular: 'prueba', fields: [line('id', 'ID de prueba', true), line('title', 'Prueba', true), text('objective', 'Objetivo'), text('command', 'Comando o procedimiento ejecutado'), text('expected', 'Resultado esperado'), text('actual', 'Resultado obtenido'), select('status', 'Estado', ['Pendiente', 'Aprobada', 'Fallida']), ids('controls', 'Controles NIST relacionados', 'controls', true), ids('evidence', 'Capturas y otras evidencias', 'evidence')] },
+  logs: { title: 'Bitácora de implementación', singular: 'entrada', fields: [date('date', 'Fecha'), line('title', 'Configuración realizada', true), { ...select('area', 'Área de implementación', IMPLEMENTATION_AREAS), required: false }, line('owner', 'Responsable'), text('command', 'Comando o archivo modificado'), text('reason', 'Justificación'), ids('tasks', 'Tareas relacionadas', 'tasks'), ids('controls', 'Controles relacionados', 'controls'), ids('evidence', 'Evidencias', 'evidence')] },
+  evidence: { title: 'Evidencias', singular: 'evidencia', fields: [line('id', 'ID de evidencia', true), line('title', 'Título', true), environment, text('description', 'Descripción', true), ids('tasks', 'Tareas relacionadas', 'tasks'), ids('controls', 'Controles relacionados', 'controls'), { key: 'image', label: 'Captura PNG, JPEG o WebP', type: 'image' }] },
+  tests: { title: 'Pruebas de validación', singular: 'prueba', fields: [line('id', 'ID de prueba', true), line('title', 'Prueba', true), date('date', 'Fecha de ejecución'), text('objective', 'Objetivo'), text('command', 'Comando o procedimiento ejecutado'), text('expected', 'Resultado esperado'), text('actual', 'Resultado obtenido'), select('status', 'Estado', ['Pendiente', 'Aprobada', 'Fallida']), ids('controls', 'Controles NIST relacionados', 'controls', true), ids('evidence', 'Capturas y otras evidencias', 'evidence')] },
   findings: { title: 'Hallazgos', singular: 'hallazgo', fields: [line('title', 'Hallazgo', true), select('category', 'Clasificación', ['Falla', 'Desviación', 'Comportamiento esperado', 'Riesgo']), text('details', 'Descripción e impacto'), ids('tests', 'Pruebas relacionadas', 'tests'), ids('requirements', 'RF/RNF asociados', 'requirements', true), ids('controls', 'Controles asociados', 'controls', true), text('action', 'Corrección o mejora')] },
   risks: { title: 'Riesgos residuales', singular: 'riesgo', fields: [line('title', 'Riesgo', true), text('impact', 'Impacto en CIA y continuidad'), text('likelihood', 'Probabilidad y justificación'), text('action', 'Acción de mejora'), line('owner', 'Responsable'), date('due', 'Fecha objetivo'), ids('controls', 'Controles NIST asociados a la mejora', 'controls', true), select('status', 'Estado', ['Propuesto', 'Abierto', 'En tratamiento', 'Cerrado'])] },
 };
@@ -52,7 +54,13 @@ export function safeUrl(value) {
 }
 
 export function isImage(value) {
-  return typeof value === 'string' && value.length <= IMAGE_LIMIT && /^data:image\/jpeg;base64,[A-Za-z0-9+/]+={0,2}$/.test(value);
+  return typeof value === 'string' && value.length <= IMAGE_LIMIT && /^data:image\/jpeg;base64,\/9j\/[A-Za-z0-9+/]+={0,2}$/.test(value);
+}
+
+function isDate(value) {
+  if (!/^[1-9]\d{3}-\d{2}-\d{2}$/.test(value)) return false;
+  const parsed = new Date(`${value}T00:00:00Z`);
+  return Number.isFinite(parsed.valueOf()) && parsed.toISOString().slice(0, 10) === value;
 }
 
 export function validateProject(source) {
@@ -73,11 +81,11 @@ export function validateProject(source) {
       for (const field of group.fields) {
         let value = record[field.key] ?? '';
         const invalid = typeof value !== 'string' || (field.required && !value.trim()) ||
-          (field.options && !field.options.includes(value)) ||
+          (field.options && value && !field.options.includes(value)) ||
           (field.type === 'image' && value && !isImage(value)) ||
           (field.type !== 'image' && value.length > 12000) ||
           (field.type === 'url' && value && !safeUrl(value)) ||
-          (field.type === 'date' && value && !/^\d{4}-\d{2}-\d{2}$/.test(value));
+          (field.type === 'date' && value && !isDate(value));
         if (invalid) throw new Error(`${group.title}, registro ${index + 1}: revisa ${field.label}.`);
         value = value.trim();
         if (field.key === 'id') {
@@ -96,6 +104,7 @@ export function validateProject(source) {
       }
       if (key === 'tasks' && row.start && row.end && row.start > row.end) throw new Error(`${row.id}: el término debe ser posterior o igual al inicio.`);
       if (key === 'evidence' && !row.tasks && !row.controls) throw new Error(`${row.id}: vincula la evidencia a una tarea o control.`);
+      if (key === 'evidence' && !row.environment && row.id.startsWith('E-LOCAL-')) row.environment = 'Local';
       return row;
     });
     project[key] = group.singular ? cleaned : cleaned[0];

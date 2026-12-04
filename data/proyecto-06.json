@@ -598,6 +598,7 @@
     {
       "date": "2026-12-04",
       "title": "Portal de préstamos y esquema PostgreSQL probados en local",
+      "area": "Portal y base de datos",
       "owner": "Desarrollo",
       "command": "node portal/server.mjs --local. Alta de equipo, creación de préstamo y recarga del historial en Brave.",
       "reason": "Verificar el flujo funcional y las relaciones de la base antes del despliegue en AWS Academy.",
@@ -620,6 +621,7 @@
     {
       "id": "E-LOCAL-01",
       "title": "Préstamo de equipo registrado en el portal local",
+      "environment": "Local",
       "description": "Captura de Brave con datos ficticios. Muestra el préstamo y el equipo relacionado después de recargar la página.",
       "tasks": "T06",
       "controls": "SA-11, SI-10",
@@ -628,6 +630,7 @@
     {
       "id": "E-LOCAL-02",
       "title": "Comparación de portadas del PDF regenerado en local",
+      "environment": "Local",
       "description": "A la izquierda, portada inicial. A la derecha, PDF generado tras guardar un título temporal de prueba. La edición se verificó en un perfil aislado.",
       "tasks": "T05",
       "controls": "CA-2, SA-11",
@@ -770,6 +773,7 @@
     {
       "id": "P13",
       "title": "Reimportación JSON y regeneración del PDF",
+      "date": "2026-12-04",
       "objective": "Validar persistencia, respaldo del proyecto y actualización del documento.",
       "command": "Editar la portada en Brave, recargar, generar el PDF, adjuntar una captura y exportar e importar el JSON.",
       "expected": "Un cambio guardado aparece en el PDF regenerado. El JSON repone los datos y las evidencias.",
@@ -781,6 +785,7 @@
     {
       "id": "P14",
       "title": "Alta de equipo y préstamo en local",
+      "date": "2026-12-04",
       "objective": "Comprobar inserción, relación y consulta con PostgreSQL local.",
       "command": "Registrar equipo y préstamo ficticios en el navegador, recargar y revisar el historial. Comprobar entradas inválidas y persistencia al reabrir la base local.",
       "expected": "Se registra el equipo, se crea el préstamo y el historial los relaciona al recargar.",

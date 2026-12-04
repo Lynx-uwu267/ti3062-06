@@ -1,8 +1,10 @@
 import { groups, sections, LIST_NUMBER, PROJECT_FILE, IMAGE_LIMIT, PROJECT_LIMIT, parseIds, safeUrl, validateProject, summarize } from './model.js';
 import { createReport } from './report.js';
+import { reviewProject } from './review.js';
+import { readLegacyProject, readProject, writeProject } from './storage.js';
 
-const storageKey = `ti3062-${LIST_NUMBER}:prestamos:v1`;
 const steps = [['resumen', 'Resumen'], ...sections, ['documento', 'Documento']];
+const updates = new BroadcastChannel(`ti3062-${LIST_NUMBER}:cambios`);
 const byId = id => document.getElementById(id);
 const view = byId('view');
 const nav = byId('navigation');
@@ -10,6 +12,7 @@ const editor = byId('editor');
 const form = byId('record-form');
 let project;
 let editing;
+let revision;
 
 function element(tag, value = '', className = '') {
   const item = document.createElement(tag);
@@ -42,7 +45,8 @@ function stageNavigation(key) {
 
 function badge(value) {
   const mark = element('span', value, 'badge');
-  if (['Completada', 'Aprobada', 'Verificado', 'Cerrado'].includes(value)) mark.dataset.tone = 'success';
+  if (['Completada', 'Aprobada', 'Verificado', 'Cerrado', 'Registrado'].includes(value)) mark.dataset.tone = 'success';
+  if (['Pendiente', 'Borrador', 'En curso'].includes(value)) mark.dataset.tone = 'pending';
   if (['Fallida', 'Bloqueada', 'Abierto'].includes(value)) mark.dataset.tone = 'danger';
   return mark;
 }
@@ -54,10 +58,11 @@ function notify(value, error = false) {
   message.textContent = value;
 }
 
-function save(value) {
+async function save(value) {
   const validated = validateProject(value);
-  localStorage.setItem(storageKey, JSON.stringify(validated));
+  revision = await writeProject(validated, revision);
   project = validated;
+  updates.postMessage(revision);
 }
 
 function details(group, record) {
@@ -134,25 +139,60 @@ function groupCard(key) {
     panel.append(summary, body);
     records.append(panel);
   });
+  if (project[key].length >= 10) {
+    const label = element('label', '', 'record-search');
+    const input = element('input');
+    input.type = 'search';
+    input.placeholder = 'Filtrar por ID, título o estado';
+    const count = element('p', '', 'empty');
+    count.setAttribute('role', 'status');
+    count.hidden = true;
+    const normalize = value => value.normalize('NFD').replace(/\p{Diacritic}/gu, '').toLowerCase();
+    input.addEventListener('input', () => {
+      const query = normalize(input.value.trim());
+      let found = 0;
+      for (const item of records.children) {
+        item.hidden = !normalize(item.querySelector('summary').textContent).includes(query);
+        if (!item.hidden) found++;
+      }
+      count.hidden = !query;
+      count.textContent = `${found} de ${records.children.length} registros`;
+    });
+    label.append(element('span', `Buscar en ${group.title.toLowerCase()}`), input);
+    panel.append(label, count);
+  }
   panel.append(records);
   return panel;
 }
 
 function dashboard() {
   const stats = summarize(project);
+  const review = reviewProject(project);
   const hero = element('section', '', 'hero');
-  const heading = element('div');
-  heading.append(element('span', 'Evaluación 4 · TI3062-06', 'eyebrow'), element('h1', project.project.title), element('p', project.context.problem));
-  hero.append(heading, button('Editar portada', () => openEditor('project')));
+  const heading = element('div', '', 'hero-content');
+  const actions = element('div', '', 'hero-actions');
+  actions.append(stageLink(['documento', 'Preparar informe'], 'primary'), button('Editar portada', () => openEditor('project')));
+  heading.append(element('span', `Evaluación 4 · TI3062-${LIST_NUMBER}`, 'eyebrow'), element('h1', project.project.title), element('p', project.context.problem), actions);
+  const verification = element('aside', '', 'hero-verification');
+  verification.append(element('h2', 'Pruebas de AWS'), element('p', `${review.tested} de 8 con evidencia`, 'verification-count'));
+  const testList = element('ul', '', 'test-pills');
+  for (const test of review.awsTests) {
+    const item = element('li', test.id);
+    item.dataset.complete = String(test.complete);
+    item.title = `${test.id} · ${test.status}${test.complete ? ' · evidencia registrada' : ' · evidencia pendiente'}`;
+    testList.append(item);
+  }
+  verification.append(testList, stageLink(['validacion', 'Ver validación']));
+  hero.append(heading, verification);
   const metrics = element('section', '', 'metrics');
   metrics.setAttribute('aria-label', 'Indicadores del proyecto');
   for (const [value, label] of [[`${stats.progress}%`, 'Avance de tareas'], [stats.implemented, 'Controles implementados'], [stats.passed, 'Pruebas aprobadas'], [stats.failed, 'Pruebas fallidas'], [stats.openRisks, 'Riesgos residuales abiertos']]) {
     const metric = element('div', '', 'metric');
-    metric.append(element('strong', String(value)), element('span', label));
+    metric.append(element('span', label), element('strong', String(value)));
     metrics.append(metric);
   }
   const grid = element('div', '', 'grid');
-  const tasks = card('Tareas por estado');
+  const tasks = card('Tareas por estado', stageLink(['planificacion', 'Ver planificación'], 'secondary'));
   const meter = element('progress');
   meter.value = stats.progress;
   meter.max = 100;
@@ -165,15 +205,25 @@ function dashboard() {
   }
   tasks.append(meter, states);
   const remaining = card('Hitos del proyecto');
-  const list = element('ul', '', 'line-list');
+  remaining.classList.add('milestones-card');
+  const list = element('ul', '', 'milestones-list');
   for (const milestone of project.milestones) {
     const row = element('li');
-    row.append(element('span', milestone.title), badge(milestone.due || 'Sin fecha'));
+    row.append(element('span', milestone.title), badge(milestone.due || 'Fecha pendiente'));
     list.append(row);
   }
   remaining.append(list);
   if (!project.milestones.length) remaining.append(element('p', 'Aún no hay hitos.', 'empty'));
-  grid.append(tasks, remaining);
+  const preparation = card('Estado del informe', badge(review.pending.length ? 'Borrador' : 'Registrado'));
+  preparation.append(element('p', `${review.rows.length - review.pending.length} de ${review.rows.length} apartados con los datos revisados.`, 'muted'));
+  const pending = element('ul', '', 'line-list');
+  for (const row of review.pending.slice(0, 3)) {
+    const item = element('li');
+    item.append(stageLink([row.key, row.title]));
+    pending.append(item);
+  }
+  preparation.append(pending, stageLink(['documento', 'Revisar informe'], 'secondary'));
+  grid.append(tasks, preparation, remaining);
   return [hero, metrics, grid];
 }
 
@@ -183,24 +233,22 @@ function route() {
 }
 
 function documentView() {
+  const review = reviewProject(project);
   const heading = element('div', '', 'section-head');
-  heading.append(element('h1', 'Documento técnico'), element('p', 'Revisa los datos del proyecto antes de descargar el PDF.'));
-  const checks = [
-    ['Portada con estudiante y URL publicadas', 'resumen', project.project.student && project.project.site && project.project.repository],
-    ['Cronograma con fechas', 'planificacion', project.tasks.length && project.tasks.every(task => task.start && task.end)],
-    ['Dos alternativas con estimación y fuente', 'cloud', project.providers.length >= 2 && project.providers.every(row => row.cost && row.source)],
-    ['Bitácora con evidencias', 'implementacion', project.logs.some(log => log.evidence)],
-    ['Pruebas P1–P8 con resultados y capturas', 'validacion', Array.from({ length: 8 }, (_, index) => `P${index + 1}`).every(id => project.tests.some(test => test.id === id && test.status !== 'Pendiente' && test.command && test.actual && test.evidence))],
-  ];
-  const review = card('Revisión del informe', button('Generar PDF', generatePdf, 'primary'));
-  const list = element('ul', '', 'line-list');
-  for (const [label, key, ready] of checks) {
-    const item = element('li');
-    item.append(stageLink([key, label]), badge(ready ? 'Registrado' : 'Pendiente'));
+  heading.append(element('h1', 'Documento técnico'), element('p', 'El informe se genera desde los registros guardados del proyecto.'));
+  const reviewCard = card('Revisión para la entrega', badge(review.pending.length ? 'Borrador' : 'Registrado'));
+  const list = element('ol', '', 'report-checks');
+  for (const [index, row] of review.rows.entries()) {
+    const item = element('li', '', 'report-check');
+    const content = element('div');
+    content.append(stageLink([row.key, row.title]), element('p', row.hint));
+    item.append(element('span', String(index).padStart(2, '0'), 'check-index'), content, badge(row.complete ? 'Registrado' : 'Pendiente'));
     list.append(item);
   }
-  review.append(list);
-  return [heading, review, stageNavigation('documento')];
+  const footer = element('div', '', 'report-actions');
+  footer.append(element('p', review.pending.length ? 'El PDF incluirá los datos disponibles y señalará los apartados pendientes.' : 'La revisión de campos está completa. Comprueba las URL de entrega antes de la defensa.'), button('Generar PDF', generatePdf, 'primary'));
+  reviewCard.append(list, footer);
+  return [heading, reviewCard, stageNavigation('documento')];
 }
 
 function render() {
@@ -241,12 +289,13 @@ function inputFor(field, record) {
     return input;
   }
   if (field.options) {
+    if (!field.required) input.append(new Option('Selecciona una opción', ''));
     for (const option of field.options) input.append(element('option', option));
   } else {
     if (input.tagName === 'INPUT') input.type = field.type || 'text';
     input.maxLength = 12000;
   }
-  input.value = value || field.options?.[0] || '';
+  input.value = value || (field.required ? field.options?.[0] : '') || '';
   return input;
 }
 
@@ -346,7 +395,7 @@ form.addEventListener('submit', async event => {
         }
       }
     }
-    save(next);
+    await save(next);
     editor.close();
     render();
     notify('Cambios guardados en este navegador.');
@@ -359,17 +408,21 @@ form.addEventListener('submit', async event => {
 
 byId('editor-close').addEventListener('click', () => { if (!byId('save').disabled) editor.close(); });
 editor.addEventListener('cancel', event => { if (byId('save').disabled) event.preventDefault(); });
-byId('remove').addEventListener('click', () => {
+byId('remove').addEventListener('click', async () => {
   if (byId('save').disabled || !confirm('¿Eliminar este registro del proyecto?')) return;
+  const submit = byId('save');
+  submit.disabled = true;
   const next = structuredClone(project);
   next[editing.key].splice(editing.index, 1);
   try {
-    save(next);
+    await save(next);
     editor.close();
     render();
     notify('Registro eliminado.');
   } catch (error) {
     editorError(error);
+  } finally {
+    submit.disabled = false;
   }
 });
 
@@ -391,7 +444,7 @@ byId('json-file').addEventListener('change', async event => {
     if (file.size > 2 * PROJECT_LIMIT) throw new Error('El archivo excede el tamaño admitido.');
     const next = validateProject(JSON.parse(await file.text()));
     if (!confirm('¿Reemplazar los datos actuales con los del archivo importado?')) return;
-    save(next);
+    await save(next);
     render();
     notify('Proyecto completo importado y guardado.');
   } catch (error) {
@@ -430,10 +483,13 @@ window.addEventListener('hashchange', () => {
   }
   window.scrollTo(0, 0);
 });
-window.addEventListener('storage', event => {
-  if (event.key !== storageKey || !event.newValue) return;
+updates.addEventListener('message', async () => {
+  if (!project) return;
   try {
-    project = validateProject(JSON.parse(event.newValue));
+    const saved = await readProject();
+    if (!saved || revision === saved.revision) return;
+    project = validateProject(saved.project);
+    revision = saved.revision;
     if (editor.open) {
       editor.close();
       editing = undefined;
@@ -448,8 +504,10 @@ window.addEventListener('storage', event => {
 async function start() {
   let initial;
   try {
-    const saved = localStorage.getItem(storageKey);
-    if (saved) initial = validateProject(JSON.parse(saved));
+    const saved = await readProject();
+    revision = saved?.revision;
+    const existing = saved?.project ?? readLegacyProject();
+    if (existing) initial = validateProject(existing);
   } catch {
     notify('No se pudo leer la copia guardada. Puedes recuperar un respaldo con Importar JSON.', true);
   }
