@@ -9,6 +9,11 @@ const TOP = 21;
 const BOTTOM = 278;
 const LEFT = 17;
 const WIDTH = 176;
+const LABEL_WIDTH = 44;
+const FIELD_GAP = 4;
+const FIELD_LINE = 4.55;
+const FIELD_SPACING = 1.7;
+const RECORD_TITLE = { size: 11.6, lineHeight: 5.7, bold: true };
 
 // The built-in Helvetica PDF font supports Latin accents. Map punctuation outside WinAnsi.
 function printable(value) {
@@ -45,11 +50,17 @@ export function createReport(project, now = new Date()) {
     if (y + height > BOTTOM) page();
   }
 
-  function paragraph(value, { size = 10, lineHeight = 4.65, color = INK, bold = false, x = LEFT, width = WIDTH } = {}) {
+  function wrap(value, { size = 10, bold = false, width = WIDTH } = {}) {
     doc.setFont('helvetica', bold ? 'bold' : 'normal');
     doc.setFontSize(size);
+    return doc.splitTextToSize(printable(value), width);
+  }
+
+  function paragraph(value, style = {}) {
+    const { lineHeight = 4.65, color = INK, x = LEFT } = style;
+    const lines = wrap(value, style);
     doc.setTextColor(color);
-    for (const line of doc.splitTextToSize(printable(value), width)) {
+    for (const line of lines) {
       keep(lineHeight);
       doc.text(line, x, y, { baseline: 'top' });
       y += lineHeight;
@@ -63,29 +74,39 @@ export function createReport(project, now = new Date()) {
     y += 2.5;
   }
 
+  const labelStyle = { size: 8.6, lineHeight: FIELD_LINE, color: MUTED, bold: true, width: LABEL_WIDTH };
+  const valueStyle = { lineHeight: FIELD_LINE, x: LEFT + LABEL_WIDTH + FIELD_GAP, width: WIDTH - LABEL_WIDTH - FIELD_GAP };
+
   function field(label, value) {
-    const labelWidth = 44;
-    const gap = 4;
-    const lineHeight = 4.55;
-    const labelStyle = { size: 8.6, lineHeight, color: MUTED, bold: true, width: labelWidth };
     keep(12);
     const start = y;
     paragraph(label, labelStyle);
     const labelEnd = y;
     y = start;
-    paragraph(value || 'Pendiente', { lineHeight, x: LEFT + labelWidth + gap, width: WIDTH - labelWidth - gap });
+    paragraph(value || 'Pendiente', valueStyle);
     if (y >= start) y = Math.max(y, labelEnd);
-    y += 1.7;
+    y += FIELD_SPACING;
   }
 
   function record(group, row) {
+    const fields = group.fields.filter(item => !group.singular || !['id', 'title'].includes(item.key))
+      .map(item => ({ ...item, value: row[item.key] }));
+    if (group === groups.controls) fields.push({ label: 'Pruebas vinculadas', value: controlTests.get(row.id)?.join(', ') });
     if (group.singular) {
-      keep(27);
-      paragraph([row.id, row.title].filter(Boolean).join('  |  '), { size: 11.6, lineHeight: 5.7, bold: true });
+      const title = [row.id, row.title].filter(Boolean).join('  |  ');
+      if (fields.every(item => item.type !== 'image')) {
+        const height = fields.reduce((total, item) => {
+          const lines = Math.max(wrap(item.label, labelStyle).length, wrap(item.value || 'Pendiente', valueStyle).length);
+          return total + lines * FIELD_LINE + FIELD_SPACING;
+        }, wrap(title, RECORD_TITLE).length * RECORD_TITLE.lineHeight + 9);
+        keep(height <= BOTTOM - TOP ? Math.max(27, height) : 27);
+      } else {
+        keep(27);
+      }
+      paragraph(title, RECORD_TITLE);
       y += 1;
     }
-    for (const item of group.fields) {
-      if (group.singular && ['id', 'title'].includes(item.key)) continue;
+    for (const item of fields) {
       if (item.type === 'image') {
         if (!row.image) { field('Captura', ''); continue; }
         let properties;
@@ -103,9 +124,8 @@ export function createReport(project, now = new Date()) {
         y += height + 4;
         continue;
       }
-      field(item.label, row[item.key]);
+      field(item.label, item.value);
     }
-    if (group === groups.controls) field('Pruebas vinculadas', controlTests.get(row.id)?.join(', '));
     y += 2.2;
   }
 
