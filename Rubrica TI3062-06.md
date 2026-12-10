@@ -4,30 +4,30 @@ Revisión de las páginas 7 y 8 de la pauta. El estado indica qué evidencia exi
 
 | Indicador | Máximo | Estado y evidencia para la defensa |
 | --- | --- | --- |
-| 4.1.1.G.1 · Contexto y actores | 4 | El sistema explica quién participa, sus procesos de alta, préstamo, consulta y recuperación y el impacto de una interrupción. Véase Problemática. |
-| 4.1.1.G.2 · Características del problema | 4 | Las tablas relacionadas y el historial persistente demuestran las características del caso. La segmentación, MFA y el respaldo cifrado se acreditan con E-AWS-02, E-AWS-06 y E-AWS-08. |
-| 4.1.1.G.3 · Requisitos funcionales y no funcionales | 4 | Seis RF y siete RNF con criterio de aceptación y vínculos con NIST. Véase Problemática y requerimientos. |
-| 4.1.1.G.4 · Dependencias y limitaciones | 4 | Dependencias identificadas en el sistema. us-east-1a, Ubuntu, EC2, PostgreSQL, EBS y TLS para IPv4 condicionan disponibilidad, operación y recuperación. |
+| 4.1.1.G.1 · Contexto y actores | 4 | Se documentan encargado, solicitante, administración y auditoría. La ausencia del portal retrasa entregas y devoluciones. La pérdida del historial y las trazas afecta la custodia y la investigación. |
+| 4.1.1.G.2 · Características del problema | 4 | Cinco características ligadas al diseño: identificación única, relación equipo–préstamo, historial SQL, aislamiento con MFA y copia cifrada recuperable. |
+| 4.1.1.G.3 · Requisitos funcionales y no funcionales | 4 | Seis RF y siete RNF con criterios de aceptación. Los trece están vinculados a NIST. El asistente detecta requisitos que pierdan su último vínculo. |
+| 4.1.1.G.4 · Dependencias y limitaciones | 4 | Disponibilidad y dependencias justificadas: una AZ, EBS local, Learner Lab, IPv4 elástica y certificados público e interno. Se registraron la falla de IPv4 anterior y su corrección. |
 | 4.1.2.G.5 · Alternativas cloud | 4 | AWS EC2/VPC/EBS y Azure Virtual Machines/VNet/Managed Disks comparados con dimensionamiento común. |
 | 4.1.2.G.6 · Análisis de alternativas | 4 | Cotización de AWS guardada con ajuste de USD 1,00 por snapshots según tarifa EBS y exportación original de Azure. Ambos escenarios y fuentes constan en Alternativas cloud. |
 | 4.1.2.G.7 · Tabla comparativa | 4 | Tabla comparativa y justificación disponibles en la aplicación y en el PDF. Se relacionan costos, seguridad, disponibilidad y limitaciones del laboratorio. |
-| 4.1.2.G.8 · Selección y Gobierno TI | 4 | Se eligió AWS Academy por el requisito académico y su capacidad de segmentación. Gobierno TI asigna custodia, privilegios, monitoreo, continuidad y copias por rol. |
-| 4.1.3.G.9 · Componentes con control de acceso | 4 | Roles por servidor, sudo limitado, llave y TOTP, cuenta exclusiva PostgreSQL y origen permitido. E-AWS-04, E-AWS-06, E-AWS-07 y E-AWS-09. |
+| 4.1.2.G.8 · Selección y Gobierno TI | 4 | Se eligió AWS Academy por el requisito académico y la capacidad de aplicar el modelo. Gobierno TI asigna autorización de cambios, operación, verificación y recuperación. |
+| 4.1.3.G.9 · Componentes con control de acceso | 4 | La consulta muestra datos ficticios y las altas requieren la clave privada de operador. La cuenta SQL limita lectura e inserción a ti3062_06. P1 devuelve 401 sin clave y 201 con operador. P15 verifica acceso con TLS y CA. |
 | 4.1.3.G.10 · Controles NIST | 4 | Matriz de 25 controles del alcance de la solución, con capa, riesgo, componente y requisito vinculado. CA-7 y RA-3 se registran como implementados con revisión manual. |
 | 4.1.3.G.11 · Justificación de controles | 4 | La matriz justifica cada medida y los hallazgos relacionan riesgos, controles y pruebas. Ejemplos P3, P6, P7 y P8. |
-| 4.1.3.G.12 · Integración por capas | 5 | Se demuestra integración entre identidad de Linux, frontera de red, usuario de aplicación y proveedor mediante P1–P7. La validación del certificado del enlace SQL permanece como mejora. |
-| 4.1.4.G.13 · Servicio principal | 4 | Portal AWS con HTTP 308 a HTTPS, TLS 1.3, alta de equipo, préstamo y consulta persistente en PostgreSQL. P1 y E-AWS-01. |
-| 4.1.4.G.14 · Seguridad mínima | 4 | Reglas de AWS y UFW, SSH restringido en ambos hosts, tres usuarios habilitados por instancia, TOTP, sudo limitado y auditd. E-AWS-02, E-AWS-05–07, E-AWS-09 y E-AWS-12. |
-| 4.1.4.G.15 · Disponibilidad | 5 | Una zona justificada, cron diario, restauración probada y tres snapshots completos de web-06 y bd-06. P9, E-AWS-08 y E-AWS-11. |
-| 4.1.4.G.16 · Evidencias técnicas | 5 | Captura del portal, extractos identificados de resultados reales de AWS y referencias a tarea y control. Los secretos se mantienen fuera de los datos y las imágenes. |
-| 4.1.5.G.17 · Pruebas de validación | 4 | P1–P8 con comandos, resultado esperado, resultado observado y evidencias AWS. P9–P12 validan recuperación, rendimiento, trazabilidad y permisos. P13–P14 acreditan los flujos del sistema y del portal. |
-| 4.1.5.G.18 · Verificación de controles | 4 | Pruebas positivas y negativas de red, permisos SQL, SSH y MFA, sudo, LUKS y restauración. La matriz registra controles verificados y controles operados con revisión manual. |
-| 4.1.5.G.19 · Hallazgos técnicos | 4 | Hallazgos por comportamiento esperado, falla y riesgo, con efecto y acción. Se conservaron limitaciones confirmadas y la recuperación del 502 inicial. |
-| 4.1.5.G.20 · Contraste requisitos/NIST | 4 | Cada hallazgo se vincula con identificadores de requisitos, controles NIST y pruebas. Ejemplos P1 y SC-8, P3 y AC-6, P8 y SC-28, P9 y CP-10. |
-| 4.1.6.G.21 · Análisis CIA | 4 | Confidencialidad en rutas, acceso, TLS y LUKS. Integridad en relación SQL, privilegios y trazas. Disponibilidad mediante cron, snapshots y restauración medida. |
-| 4.1.6.G.22 · Riesgos residuales | 4 | Seis riesgos abiertos con impacto, probabilidad y responsable. Sobresalen zona única, continuidad de AWS Academy, custodia, observación manual y protección del tránsito interno. |
-| 4.1.6.G.23 · Coherencia Gobierno TI | 4 | Identidad, acceso, monitoreo, continuidad y respaldo con responsables, procedimientos y evidencias AWS. El cierre reconoce las revisiones que todavía son manuales. |
-| 4.1.6.G.24 · Mejoras | 5 | Cada riesgo tiene una acción priorizada, responsable y controles relacionados. La fecha de defensa y el plazo de mejoras dependen de la programación académica. |
+| 4.1.3.G.12 · Integración por capas | 5 | Cuatro capas encadenadas en producción: ED25519+TOTP, SG y UFW, operador/API/PostgreSQL con CA, y recursos AWS administrados por CloudFormation. P1, P6, P15 y P16. |
+| 4.1.4.G.13 · Servicio principal | 4 | Portal público en IPv4 elástica verificado el 10 de diciembre. HTTP 308, HTTPS 200, alta y listado persistente. P10 registra una mediana anterior de 547 ms para 100 registros. |
+| 4.1.4.G.14 · Seguridad mínima | 4 | SG y UFW restringidos, tres cuentas habilitadas, MFA, auditoría, IMDSv2 y TLS interno. Se retiró el perfil temporal tras verificar el nuevo acceso administrativo. |
+| 4.1.4.G.15 · Disponibilidad | 5 | IPv4 elástica reduce la dependencia de cambios de dirección. Se acreditó ejecución real de cron, restauración y tres snapshots del 10 de diciembre. Una sola AZ y la sesión de AWS Academy siguen siendo riesgos documentados. |
+| 4.1.4.G.16 · Evidencias técnicas | 5 | Capturas directas de instancias, grupo de seguridad, IPv4 elástica, snapshots y portal. Salidas de terminal identificadas por host muestran autenticación, TLS y respaldo. |
+| 4.1.5.G.17 · Pruebas de validación | 4 | Ocho pruebas obligatorias aprobadas con evidencia. Se repitió P1 en la IPv4 estable. P15–P17 comprueban TLS interno, recuperación del acceso y ejecución cron. |
+| 4.1.5.G.18 · Verificación de controles | 4 | Acceso permitido y denegado para SQL, operador, sudo y MFA. Se probó LUKS cerrado, hash al reabrir y recuperación del préstamo. |
+| 4.1.5.G.19 · Hallazgos técnicos | 4 | Hallazgos con efecto operativo y acción. Se documentaron el HTTP 502 inicial y la pérdida de HTTPS por cambio de IP. La corrección cuenta con evidencia del nuevo acceso. |
+| 4.1.5.G.20 · Contraste requisitos/NIST | 4 | Cada hallazgo vincula RF/RNF, controles NIST y pruebas. El rechazo sin TLS en P15 explica el efecto operativo de SC-8 y el retorno de HTTPS en P16 el de CP-10. |
+| 4.1.6.G.21 · Análisis CIA | 4 | Confidencialidad mediante fronteras, MFA y TLS. Integridad mediante rol de operador, relaciones SQL y trazas. Disponibilidad medida con repetición de P1, backup real y restauración. |
+| 4.1.6.G.22 · Riesgos residuales | 4 | Riesgos residuales con impacto y responsable. Zona única, parada de Learner Lab, vigilancia manual y vencimiento de certificados están asociados a procedimientos. |
+| 4.1.6.G.23 · Coherencia Gobierno TI | 4 | Identidad, acceso, monitoreo, continuidad y respaldo asociados a responsables y pruebas. Se retiró el perfil IAM temporal del servidor tras usarlo para recuperación. |
+| 4.1.6.G.24 · Mejoras | 5 | Comparación verificable antes y después: HTTPS anterior inaccesible frente a HTTP 200 en IPv4 elástica; escrituras sin credencial rechazadas; conexión SQL sin TLS rechazada; cron y restauración comprobados. |
 
 
 ## Supuestos reproducibles de costo mensual

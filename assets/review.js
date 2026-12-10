@@ -26,6 +26,8 @@ export function reviewProject(project) {
   const datedTasks = project.tasks.filter(task => task.owner && task.start && task.end && project.milestones.some(milestone => milestone.title === task.milestone)).length;
   const priced = project.providers.filter(provider => provider.cost && provider.source && provider.assumptions).length;
   const coveredControls = project.controls.filter(control => control.risk && control.point && control.requirements && control.reason).length;
+  const linkedRequirements = new Set(project.controls.flatMap(control => parseIds(control.requirements)));
+  const unlinkedRequirements = project.requirements.filter(requirement => !linkedRequirements.has(requirement.id));
   const awsLogs = project.logs.filter(log => log.date && log.owner && log.command && log.reason && awsAttachment(log.evidence));
   const areas = new Set(awsLogs.map(log => log.area));
   const missingAreas = IMPLEMENTATION_AREAS.filter(area => !areas.has(area));
@@ -45,8 +47,10 @@ export function reviewProject(project) {
       priced >= 2 && priced === project.providers.length && project.providers.some(provider => /\bAWS\b/i.test(provider.title)) &&
       project.providers.every(item => item.services && item.security && item.availability && item.benefits && item.limitations && item.risks) &&
       project.choice.reason && project.choice.requirements && project.choice.governance],
-    ['controles', 'Controles NIST', `${coveredControls} de ${project.controls.length} controles con riesgo, aplicación, justificación y requisito vinculado.`,
-      coveredControls >= 3 && coveredControls === project.controls.length],
+    ['controles', 'Controles NIST', unlinkedRequirements.length
+      ? `Requisitos sin control NIST vinculado: ${unlinkedRequirements.map(requirement => requirement.id).join(', ')}.`
+      : `${coveredControls} de ${project.controls.length} controles con riesgo, aplicación, justificación y requisito vinculado.`,
+      coveredControls >= 3 && coveredControls === project.controls.length && !unlinkedRequirements.length],
     ['implementacion', 'Implementación y evidencias', missingAreas.length
       ? `Áreas por evidenciar en AWS Academy: ${missingAreas.join(', ')}. Registra también la región y la zona.`
       : 'Seis áreas con evidencias de AWS Academy. Revisa la región, la zona y el detalle de la topología.', implementationReady],

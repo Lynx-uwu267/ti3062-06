@@ -3,7 +3,7 @@
 - **Autor del proyecto** — Maximiliano Luis Aníbal Correa Castillo
 - **Tema** — Préstamos de equipos de laboratorio
 - **Sitio publicado** — [ti3062-06.pages.dev](https://ti3062-06.pages.dev)
-- **Portal en AWS Academy** — [web-06 por HTTPS](https://32.192.65.174/) · IPv4 de la sesión verificada el 4 de diciembre de 2026
+- **Portal en AWS Academy** — [web-06 por HTTPS](https://54.208.184.186/) · IPv4 elástica verificada el 10 de diciembre de 2026
 - **Repositorio público** — [Lynx-uwu267/ti3062-06](https://github.com/Lynx-uwu267/ti3062-06)
 - **Archivo de datos** — [`data/proyecto-06.json`](data/proyecto-06.json)
 
@@ -28,9 +28,9 @@ Los datos de un sitio local y los de Cloudflare Pages se guardan por separado en
 2. Abre **Iniciar Prestamos TI3062-06.cmd** o ejecuta `pnpm portal:local` y visita `http://127.0.0.1:8061/`.
 3. En **Alta de equipo**, guarda un equipo con un código como `EQ-006`. En **Nuevo préstamo**, selecciona ese equipo, escribe un código ficticio de solicitante e indica las fechas. Verifica el resultado en **Historial de préstamos**.
 
-El entorno local usa [PGlite](https://pglite.dev/docs/) con almacenamiento persistente en `.local/prestamos-db`. Para `web-06`, `pnpm portal:start` usa un servidor PostgreSQL mediante `PGHOST`, `PGPORT`, `PGDATABASE`, `PGUSER` y `PGPASSWORD`. Si se habilita TLS para PostgreSQL con CA propia, usar `PGSSLROOTCERT` para validar el certificado. Configura estas variables fuera del repositorio. El servicio HTTP de Express escucha en `127.0.0.1:8061` por defecto y se publica por medio del proxy HTTPS de `web-06`.
+El entorno local usa [PGlite](https://pglite.dev/docs/) con almacenamiento persistente en `.local/prestamos-db`. Para `web-06`, `pnpm portal:start` usa un servidor PostgreSQL mediante `PGHOST`, `PGPORT`, `PGDATABASE`, `PGUSER` y `PGPASSWORD`. En AWS, `PGSSLROOTCERT` valida la CA privada de PostgreSQL y `TI3062_WRITE_TOKEN` protege las operaciones de alta. Configura las credenciales fuera del repositorio. La consulta queda abierta para datos ficticios. Para escribir en el portal público, despliega **Acceso para registrar equipos y préstamos** e ingresa la clave de operador. El servicio HTTP de Express escucha en `127.0.0.1:8061` por defecto y se publica por medio del proxy HTTPS de `web-06`.
 
-En `bd-06`, crear `ti3062_06` y la cuenta de servicio `svc_prestamos06` con un usuario administrativo. Aplicar [`esquema.sql`](portal/db/esquema.sql) y [`permisos.sql`](portal/db/permisos.sql) en esa base. Configurar en `pg_hba.conf` el acceso de dicha cuenta desde la IP privada de `web-06` y limitar el ingreso con el Security Group y el firewall de host. La aplicación usa [consultas parametrizadas](https://node-postgres.com/features/queries).
+En `bd-06`, crear `ti3062_06` y la cuenta de servicio `svc_prestamos06` con un usuario administrativo. Aplicar [`esquema.sql`](portal/db/esquema.sql) y [`permisos.sql`](portal/db/permisos.sql) en esa base. Aplicar [`tls-postgresql.sh`](infra/tls-postgresql.sh) con un certificado de servidor para 10.6.2.10 y la CA privada. El script exige `hostssl` desde web-06 y niega a la cuenta los demás orígenes y bases. Instalar solo el certificado público de la CA en web-06 para verificar la conexión. La aplicación usa [consultas parametrizadas](https://node-postgres.com/features/queries).
 
 ## Cómo se integran las unidades
 
@@ -71,13 +71,13 @@ La matriz inicial incluye pruebas complementarias de restauración, rendimiento,
 2. El proyecto `ti3062-06` usa [carga directa de Cloudflare Pages](https://developers.cloudflare.com/pages/get-started/direct-upload/). Para una actualización, ejecuta `node scripts/build.mjs` y carga el contenido de `dist` desde el proyecto de Pages. GitHub conserva la fuente y el historial de la rama `main`.
 3. Abre el sitio publicado, importa el JSON más reciente si trabajaste en otro navegador y revisa la portada. Versiona el JSON de entrega como `data/proyecto-06.json`, genera el informe desde el sitio y comprueba la infraestructura durante la defensa.
 
-El JSON publicado incluye la implementación y las evidencias de AWS Academy del 4 de diciembre de 2026. Las jornadas conservan el orden del plan y las fechas indican el día de ejecución registrado. P1–P8 y las pruebas complementarias aprobadas están documentadas en el sistema. Las estimaciones mensuales tienen respaldo en la cotización oficial de AWS, la tarifa de snapshots EBS y la exportación de Azure Pricing Calculator enlazadas en la rúbrica.
+El JSON publicado incluye la implementación inicial del 4 de diciembre de 2026 y la verificación del 10 de diciembre. Las etapas del cronograma preservan el orden del plan y las fechas registran la ejecución. P1–P8 y las pruebas complementarias aprobadas están documentadas en el sistema. Las estimaciones mensuales tienen respaldo en la cotización oficial de AWS, la tarifa de snapshots EBS y la exportación de Azure Pricing Calculator enlazadas en la rúbrica.
 
 ## Arranque para la defensa
 
-1. Inicia el Learner Lab y comprueba en la región `us-east-1` que las instancias de la pila `ti3062-06` estén ejecutándose. Consulta la IPv4 pública de `web-06` y actualiza la dirección en tu configuración privada de SSH si cambió.
+1. Inicia el Learner Lab y comprueba en `us-east-1` que ambas instancias de `ti3062-06` estén ejecutándose. Confirma que `ip-web-06` continúa asociada a web-06 y que la IP administrativa coincide con la autorizada en el Security Group y UFW. Una IPv4 elástica puede generar cargos mientras está reservada, incluso con la instancia detenida.
 2. Verifica el servicio por HTTPS. Si cambió la IPv4, ejecuta `sudo bash /usr/local/libexec/ti3062-06/servicio-tls.sh IP_PUBLICA_ACTUAL` en `web-06` para emitir el certificado y actualizar Nginx. El certificado IP de Let's Encrypt se renueva mediante `ti3062-certbot.timer` mientras esa dirección se conserve.
 3. Ingresa a `bd-06` con una llave ED25519 y TOTP del usuario `admin06`, saltando desde `web-06`. Después de un arranque, entrega por la entrada estándar la llave LUKS al script `/usr/local/libexec/ti3062-06/respaldo-luks.sh vol-0170d8146ae81fbbf` ejecutado con sudo. Comprueba `findmnt /respaldos` y la ejecución de `/usr/local/sbin/respaldo-ti3062-06` como postgres.
-4. Abre Cloudflare Pages, verifica que muestre las pruebas AWS e importa el JSON del repositorio si ves los datos del borrador. Usa **Generar PDF** y demuestra una edición reversible. Para el portal de préstamos, usa un código de solicitante ficticio.
+4. Abre Cloudflare Pages, verifica las pruebas AWS e importa el JSON del repositorio si ves datos anteriores. Usa **Generar PDF** y demuestra una edición reversible. En el portal usa la clave privada de operador y un código de solicitante ficticio.
 
-Las claves, el registro TOTP y la configuración administrativa de SSH se custodian localmente. El acceso de instalación `ubuntu` quedó deshabilitado. Los tres snapshots son privados en la cuenta AWS Academy.
+Las claves, el registro TOTP y la configuración administrativa de SSH se custodian localmente. El acceso de instalación `ubuntu` quedó deshabilitado. Los snapshots son privados en la cuenta de AWS Academy. El juego de snapshots del 10 de diciembre contiene los discos raíz y el EBS de respaldos. Este último conserva el cifrado LUKS.
