@@ -15,7 +15,7 @@ El asistente de la Evaluación 4 registra la planificación, los requerimientos,
 
 ## Abrir y usar el sistema
 
-1. En Windows, abre **Iniciar TI3062-06.cmd**. Puedes iniciar el servidor con `node scripts/serve.mjs` y abrir `http://127.0.0.1:8060/` en Brave. Mantén abierta la consola del servidor mientras lo usas.
+1. En Windows, abre **Iniciar TI3062-06.cmd**. Si Node.js no está en `PATH`, guarda la ruta completa de `node.exe` en `.local/node-path.txt`, en una línea y sin comillas. También puedes ejecutar `node scripts/serve.mjs` y abrir `http://127.0.0.1:8060/` en Brave. Mantén abierta la consola del servidor mientras lo usas.
 2. Revisa la portada y abre los módulos de la izquierda. Usa **Editar** o **Añadir** y guarda cada registro. Indica el área de cada entrada de implementación. Identifica el entorno de cada captura y vincúlala por ID a una tarea o a un control. Para P1–P8, indica la fecha de ejecución y enlaza las capturas correspondientes de AWS Academy.
 3. Usa **Exportar JSON** para respaldar el proyecto completo. **Importar JSON** restaura el proyecto desde un respaldo y reemplaza el contenido guardado en ese mismo origen del navegador. El sitio carga el JSON versionado al abrirse en un navegador sin datos locales. Si el navegador ya guardó el borrador, importa el JSON vigente para actualizarlo.
 4. Abre **Documento** para revisar los ocho apartados de la pauta. Usa **Generar PDF** para descargar la portada, el índice navegable, el cronograma y las siete secciones con sus capturas. El documento se marca como borrador mientras falten datos de entrega. Para ensayar la defensa, edita un campo, guárdalo y comprueba el cambio en un segundo PDF.

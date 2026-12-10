@@ -12,10 +12,15 @@ if "%~1"=="prestamos" (
         exit /b 1
     )
 )
-where node.exe >nul 2>&1
-if not errorlevel 1 (
-    node.exe "%TI3062_ENTRY%" %TI3062_FLAGS%
-) else (
-    powershell.exe -NoProfile -Command "$runtime = Get-AppxPackage -Name 'OpenAI.CodexPrimaryRuntime*' | Sort-Object Version -Descending | Select-Object -First 1; if ($runtime) { $node = Join-Path $runtime.InstallLocation 'dependencies\node\bin\node.exe'; if (Test-Path -LiteralPath $node) { $flags = $env:TI3062_FLAGS -split ' '; & $node $env:TI3062_ENTRY @flags; exit $LASTEXITCODE } }; Write-Error 'Se requiere Node.js para iniciar el sitio.'; exit 1"
+set "TI3062_NODE="
+where node.exe >nul 2>&1 && set "TI3062_NODE=node.exe"
+if not defined TI3062_NODE if exist ".local\node-path.txt" set /p "TI3062_NODE="<".local\node-path.txt"
+if not defined TI3062_NODE (
+    echo Se requiere Node.js en PATH o su ruta en .local\node-path.txt.
+    pause
+    exit /b 1
 )
-if errorlevel 1 pause
+"%TI3062_NODE%" "%TI3062_ENTRY%" %TI3062_FLAGS%
+set "TI3062_RESULT=%errorlevel%"
+if not "%TI3062_RESULT%"=="0" pause
+exit /b %TI3062_RESULT%
