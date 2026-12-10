@@ -8,8 +8,12 @@ const port = Number(env.TI3062_PORTAL_PORT || 8061);
 const host = '127.0.0.1';
 
 async function start() {
+  const writeToken = env.TI3062_WRITE_TOKEN;
+  if ((env.NODE_ENV === 'production' || writeToken) && !/^[a-f0-9]{32,64}$/.test(writeToken ?? '')) {
+    throw new Error('Configura una clave de operador hexadecimal antes de iniciar el portal.');
+  }
   const db = await openDatabase(env);
-  const server = createPortal(db).listen(port, host, () => {
+  const server = createPortal(db, { writeToken }).listen(port, host, () => {
     const url = `http://${host}:${server.address().port}/`;
     console.log(`Portal de préstamos: ${url}`);
     if (process.argv.includes('--open')) openBrowser(url);

@@ -15,6 +15,10 @@ button, input, select { font: inherit; }
 button { cursor: pointer; }
 button:disabled { opacity: .6; cursor: default; }
 [hidden] { display: none !important; }
+.operator { margin-bottom: 1rem; }
+.operator summary { cursor: pointer; font-weight: 650; }
+.operator label { margin-top: .75rem; }
+.operator input { max-width: 24rem; }
 :focus-visible { outline: 3px solid #31846e; outline-offset: 3px; }
 .skip-link { position: fixed; z-index: 1; left: 1rem; top: .5rem; background: white; padding: .6rem; transform: translateY(-150%); }
 .skip-link:focus { transform: none; }

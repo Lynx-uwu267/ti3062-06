@@ -5,6 +5,8 @@ const equipmentSelect = byId('loan-equipment');
 const loanDate = byId('loan-date');
 const dueDate = byId('loan-due');
 const refreshButton = byId('refresh');
+const operatorAccess = byId('operator-access');
+const operatorToken = byId('operator-token');
 const dateText = new Intl.DateTimeFormat('es-CL', { dateStyle: 'medium', timeZone: 'UTC' });
 const currentDate = new Intl.DateTimeFormat('sv-SE', { timeZone: 'America/Santiago', dateStyle: 'short' });
 
@@ -21,6 +23,7 @@ async function request(resource, payload) {
     headers: { 'Content-Type': 'application/json' },
     body: JSON.stringify(payload),
   } : {};
+  if (payload && operatorToken.value) options.headers.Authorization = `Bearer ${operatorToken.value.trim()}`;
   let response;
   try {
     response = await fetch(`/api/${resource}`, options);
@@ -28,6 +31,11 @@ async function request(resource, payload) {
     throw new Error('No se pudo conectar con el portal.');
   }
   const result = await response.json();
+  if (response.status === 401 && payload) {
+    operatorAccess.hidden = false;
+    operatorAccess.open = true;
+    operatorToken.focus();
+  }
   if (!response.ok) throw new Error(result.error || 'La solicitud no se pudo completar.');
   return result;
 }
@@ -108,4 +116,10 @@ register(loanForm, 'prestamos', 'loan-message', 'Préstamo guardado.', loadLoans
 loanDate.addEventListener('change', () => { dueDate.min = loanDate.value; });
 refreshButton.addEventListener('click', refresh);
 setLoanDate();
+try {
+  const settings = await request('configuracion');
+  operatorAccess.hidden = !settings.claveParaRegistrar;
+} catch {
+  // El servidor verifica la clave al registrar, incluso si la configuración no llega a cargarse.
+}
 await refresh();

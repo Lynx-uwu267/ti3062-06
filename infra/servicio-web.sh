@@ -4,6 +4,8 @@ set -euo pipefail
 release=${1:?Indica el directorio con el código del portal}
 read -r password
 [[ $password =~ ^[0-9a-f]{48}$ ]]
+read -r write_token
+[[ $write_token =~ ^[0-9a-f]{64}$ ]]
 app=/opt/ti3062-06
 install -d "$app" /etc/ti3062-06 /var/www/acme
 cp -a "$release/portal" "$release/scripts" "$release/package.json" "$release/pnpm-lock.yaml" "$app/"
@@ -18,9 +20,13 @@ PGPORT=5432
 PGDATABASE=ti3062_06
 PGUSER=svc_prestamos06
 PGPASSWORD=$password
+TI3062_WRITE_TOKEN=$write_token
 NODE_ENV=production
 EOF
-unset password
+unset password write_token
+if [[ -f /etc/ti3062-06/postgresql-ca.crt ]]; then
+    printf 'PGSSLROOTCERT=/etc/ti3062-06/postgresql-ca.crt\n' >> /etc/ti3062-06/portal.env
+fi
 umask 022
 
 cat > /etc/systemd/system/ti3062-06.service <<'EOF'
@@ -62,7 +68,8 @@ ln -sfn /etc/nginx/sites-available/ti3062-06 /etc/nginx/sites-enabled/ti3062-06
 if [[ -L /etc/nginx/sites-enabled/default ]]; then unlink /etc/nginx/sites-enabled/default; fi
 nginx -t
 systemctl daemon-reload
-systemctl enable --now ti3062-06.service
+systemctl enable ti3062-06.service
+systemctl restart ti3062-06.service
 systemctl restart nginx
 hostname
 curl --retry 8 --retry-connrefused --silent --show-error --fail http://127.0.0.1:8061/api/equipos

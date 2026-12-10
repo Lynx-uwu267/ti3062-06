@@ -132,6 +132,17 @@ Resources:
           manage_etc_hosts: true
           ssh_pwauth: false
           disable_root: true
+  IpPublicaEstable:
+    Type: AWS::EC2::EIP
+    DependsOn: ConexionInternet
+    Properties:
+      Domain: vpc
+      Tags: [{Key: Name, Value: ip-web-06}]
+  AsociacionIpWeb:
+    Type: AWS::EC2::EIPAssociation
+    Properties:
+      AllocationId: !GetAtt IpPublicaEstable.AllocationId
+      InstanceId: !Ref Web
   BaseDeDatos:
     Type: AWS::EC2::Instance
     DependsOn: AsociacionPrivada
@@ -176,7 +187,7 @@ Outputs:
   IdRutasPrivadas:
     Value: !Ref RutasPrivadas
   WebIpv4Publica:
-    Value: !GetAtt Web.PublicIp
+    Value: !Ref IpPublicaEstable
   WebIpv4Privada:
     Value: !GetAtt Web.PrivateIp
   BdIpv4Privada:

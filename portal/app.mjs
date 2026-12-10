@@ -1,4 +1,5 @@
 import express from 'express';
+import { createHash, timingSafeEqual } from 'node:crypto';
 import { fileURLToPath } from 'node:url';
 
 const assets = fileURLToPath(new URL('./public/', import.meta.url));
@@ -19,8 +20,11 @@ function dateField(value) {
   return Number.isNaN(date.valueOf()) || date.toISOString().slice(0, 10) !== value ? null : value;
 }
 
-export function createPortal(db) {
+const hashToken = token => createHash('sha256').update(token).digest();
+
+export function createPortal(db, { writeToken = '' } = {}) {
   const app = express();
+  const writeHash = writeToken ? hashToken(writeToken) : null;
   app.disable('x-powered-by');
   app.use((_request, response, next) => {
     response.set({
@@ -32,6 +36,17 @@ export function createPortal(db) {
   });
   app.use('/api', (_request, response, next) => {
     response.set('Cache-Control', 'no-store');
+    next();
+  });
+  app.get('/api/configuracion', (_request, response) => {
+    response.json({ claveParaRegistrar: Boolean(writeHash) });
+  });
+  app.use(['/api/equipos', '/api/prestamos'], (request, response, next) => {
+    if (!writeHash || request.method !== 'POST') return next();
+    const presented = /^Bearer ([a-f0-9]{32,64})$/.exec(request.get('Authorization') || '')?.[1];
+    if (!presented || !timingSafeEqual(writeHash, hashToken(presented))) {
+      return response.status(401).json({ error: 'Ingresa una clave de operador válida para registrar datos.' });
+    }
     next();
   });
   app.use('/api', express.json({ limit: '16kb' }));
