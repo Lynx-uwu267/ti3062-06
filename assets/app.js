@@ -172,7 +172,7 @@ function dashboard() {
   const heading = element('div', '', 'hero-content');
   const actions = element('div', '', 'hero-actions');
   actions.append(stageLink(['documento', 'Preparar informe'], 'primary'), button('Editar portada', () => openEditor('project')));
-  heading.append(element('span', `Evaluación 4 · TI3062-${LIST_NUMBER}`, 'eyebrow'), element('h1', project.project.title), element('p', project.context.problem), actions);
+  heading.append(element('span', `TI3062-${LIST_NUMBER}`, 'eyebrow'), element('h1', project.project.title), element('p', project.context.problem), actions);
   const verification = element('aside', '', 'hero-verification');
   verification.append(element('h2', 'Pruebas de AWS'), element('p', `${review.tested} de 8 con evidencia`, 'verification-count'));
   const testList = element('ul', '', 'test-pills');
